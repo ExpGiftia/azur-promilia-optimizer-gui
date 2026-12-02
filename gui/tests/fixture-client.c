@@ -12,13 +12,28 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE prev, PWSTR args, int show) {
         return 2;
     if (!_wcsicmp(name, L"python.exe"))
         return wcsstr(args, L"-c ") ? 0 : 1;
+    if (!_wcsicmp(name, L"Foxo.exe")) {
+        wchar_t cwd[MAX_PATH];
+        if (*args || !GetCurrentDirectoryW(MAX_PATH, cwd) || _wcsicmp(cwd, dir))
+            return 5;
+    }
+    PathCombineW(p, dir, L"require-direct");
+    if (!_wcsnicmp(name, L"AzurPromilia", 11) && GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES) {
+        wchar_t cwd[MAX_PATH];
+        if (wcscmp(args, L"-start=azurpromilia_launcher") || !GetCurrentDirectoryW(MAX_PATH, cwd) || _wcsicmp(cwd, dir))
+            return 6;
+    }
     BOOL launcher = StrStrIW(name, L"launcher") != NULL;
     if (launcher) {
         if (!_wcsicmp(name, L"launcher.exe") && !wcsstr(args, L"source=2"))
             return 3;
         PathCombineW(p, dir, L"spawn-game");
         if (GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES) {
-            PathCombineW(other, dir, wcsstr(name, L"JP") ? L"AzurPromiliaJP.exe" : L"AzurPromilia.exe");
+            const wchar_t *game = StrStrIW(name, L"JP") ? L"AzurPromiliaJP.exe"
+                                  : StrStrIW(name, L"TW") ? L"AzurPromiliaTW.exe"
+                                  : StrStrIW(name, L"Nexon") ? L"AzurPromiliaKR.exe"
+                                                             : L"AzurPromilia.exe";
+            PathCombineW(other, dir, game);
             STARTUPINFOW si = {sizeof(si)};
             PROCESS_INFORMATION pi;
             if (!CreateProcessW(other, NULL, NULL, NULL, FALSE, 0, NULL, dir, &si, &pi))

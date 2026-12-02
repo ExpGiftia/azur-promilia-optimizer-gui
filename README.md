@@ -1,15 +1,44 @@
 # 蓝色星原优化器-GUI
 
-适用于 Windows 10 / 11 x64。下载 `Optimizer.exe` 到有写入权限的文件夹并双击运行，也可以下载 ZIP 或 7z 后解压使用。首次启动会根据 Windows 显示语言选择简体中文、繁體中文、日本語或 English，可在「设置」中切换。[下载 Optimizer.exe](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest/download/Optimizer.exe) · [v1.0.0 正式版与压缩包](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v1.0.0)
+[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
 
-点击客户端卡片可在「全服」「仅国服」「仅国际服」之间切换。支持国服、日服、台服和韩服。日服启动游戏后保留官方启动器。台服与国服可能共用缓存路径，清理前可先查看预览。
+[下载正式版 · v2.0.0](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.0.0) · [更新说明](RELEASE-NOTES.md)
 
-GUI 提供缓存预览、清理和迁移、登录时修复缓存联接、性能优化与还原，以及性能和缓存写入的 CSV 记录。「运行日志」右上角可展开日志导出和打开目录的按钮。[反馈问题](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/issues)
+## 快速开始
 
-**Windows 默认不会信任本项目的自签名发行者。** 工具不会修改系统证书信任设置。可以在文件属性的「数字签名」中查看签名，并与仓库中的公开证书核对。[公开证书](AzurPromilia-CodeSigning.cer)
+适用于 Windows 10 / 11 x64。下载 ZIP，完整解压到可写入的目录后打开 Optimizer.exe。首次启动按 Windows 显示语言选择界面语言，也可以在「设置」中切换。
 
-从源码构建需要 Visual Studio 的「使用 C++ 的桌面开发」工作负载和 Windows SDK。在仓库根目录运行 `.\gui\Build.ps1`，生成文件位于 `out\Optimizer.exe`。运行 `.\gui\tests\Run.ps1` 可使用临时目录和模拟客户端执行回归测试。
+ZIP 内含程序、公开证书、SHA-256 校验清单及其签名。 [AzurPromilia-Optimizer-GUI-v2.0.0-win-x64.zip](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/download/v2.0.0/AzurPromilia-Optimizer-GUI-v2.0.0-win-x64.zip)
 
-两份原始 GUI 分支按提取时的提交保存在本仓库。[国服源码](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/tree/source/mainland) · [国际服源码](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/tree/source/international)
+点击客户端卡片，可选「全服」「仅国服」或「仅国际服」，也可手动指定安装目录。台服与国服可能共用缓存目录，清理前请先查看预览。
 
-代码沿用 PolyForm Noncommercial 1.0.0，文档沿用 CC BY-SA 4.0。[代码许可](LICENSE-PolyForm-Noncommercial-1.0.0.md) · [文档许可](LICENSE)
+## 游戏启动与屏幕翻译
+
+默认开启「兼容模式（使用官方启动器）」。在「设置」中手动关闭兼容模式后，工具才会附加直启参数启动游戏。兼容模式下，国服、台服和韩服可分别切换「保留启动器」，本次运行期间会记住各区服的选择。日服固定保留启动器，开关显示为开启且锁定，避免游戏随启动器退出。
+
+关闭兼容模式时会提示 TapTap、WeGame 等渠道服优先使用官方启动器。等待 15 秒后，可确认切换为直启或取消。
+
+在「屏幕翻译」中可单独打开 Foxo v0.2.0。下载并解压 Foxo 后，在工具里选择 Foxo.exe 所在的目录。日文到简体中文的词库可以按 Foxo 发布页的说明安装。联网翻译服务会收到需要翻译的文字。 [Foxo v0.2.0](https://github.com/ExpGiftia/Foxo/releases/tag/v0.2.0)
+
+## 性能监控与恢复
+
+可预览、清理或迁移着色器缓存，管理登录自愈任务，并在游玩后还原设置。性能监控会为每次采样创建单独的 CSV，可记录游戏进程和安装盘的指标。回报问题时，可从「运行日志」右上角导出日志并打开文件夹，附上区服和复现步骤。分享前请检查个人路径。 [GitHub Issues](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/issues)
+
+## 签名说明
+
+Windows 默认仍可能显示发行者不受信任。这是自签证书的信任限制。工具不会修改系统信任设置。若要手动导入，请先核对发布证书的 SHA-256。 [验证证书](docs/SIGNING.cn.md)
+
+## 从源码构建
+
+安装 Visual Studio 的「使用 C++ 的桌面开发」工作负载及 Windows SDK。在仓库根目录用 PowerShell 执行下面的命令，构建生成 out\Optimizer.exe。测试使用模拟客户端和临时目录。
+
+```powershell
+.\gui\Build.ps1
+.\gui\tests\Run.ps1
+```
+
+## BAT 项目与许可
+
+脚本版下载 · [CN](https://github.com/ExpGiftia/azur-promilia-optimizer-cn) · [International](https://github.com/ExpGiftia/azur-promilia-optimizer)
+
+[PolyForm Noncommercial 1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.md) · [CC BY-SA 4.0](LICENSE) · [Source Han Sans](LICENSE-Source-Han-Sans.txt) · [Foxo](LICENSE-Foxo-Icon.txt)

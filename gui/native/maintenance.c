@@ -340,6 +340,13 @@ BOOL setup_defender(BOOL remove, ServerScope scope) {
     }
     discover(v, scope);
     LONG n = 0;
+    // Reuse the cache scanner's regional paths, including discovered Nexon directories.
+    size_t roots = cache_folders(scope, dirs, 155);
+    for (size_t i = 0; i < roots; ++i) {
+        Path shader;
+        if (pathjoin(shader, dirs[i], L"ShaderProgramCodeCache"))
+            add_path(dirs, &n, shader);
+    }
     for (int i = 0; i < v->count; i++) {
         Path p;
         StringCchCopyW(p, CAP, v->items[i].exe);
@@ -350,16 +357,6 @@ BOOL setup_defender(BOOL remove, ServerScope scope) {
             PathRemoveFileSpecW(p);
             add_path(dirs, &n, p);
         }
-    }
-    Path temp;
-    GetTempPathW(CAP, temp);
-    const wchar_t *cache[] = {L"manjuu\\AzurPromilia\\ShaderProgramCodeCache",
-                              L"manju\\AzurPromilia\\ShaderProgramCodeCache",
-                              L"YostarJP\\AzurPromiliaJP\\ShaderProgramCodeCache"};
-    for (int i = 0; i < (scope == SCOPE_CN ? 2 : 3); i++) {
-        Path p;
-        pathjoin(p, temp, cache[i]);
-        add_path(dirs, &n, p);
     }
     free(v);
     if (!remove && !n) {
@@ -422,21 +419,11 @@ BOOL execute_job(const Job *j) {
     case STATUS:
         return schedule_action(j) && cache_action(j);
     case INSTALL:
-    case CLEAN_PLAY:
     case RESTORE_ALL: {
         CacheChange *changes = NULL;
-        Job cache = *j;
-        if (j->action == CLEAN_PLAY && j->previewLaunch)
-            cache.action = PREVIEW;
-        BOOL ok = cache_apply(&cache, &changes);
-        if (ok) {
-            if (j->action == INSTALL)
-                ok = schedule_action(j);
-            else if (j->action == RESTORE_ALL)
-                ok = remove_tasks_then(j);
-            else
-                ok = system_action(j);
-        }
+        BOOL ok = cache_apply(j, &changes);
+        if (ok)
+            ok = j->action == INSTALL ? schedule_action(j) : remove_tasks_then(j);
         return cache_finish(changes, ok);
     }
     case UNINSTALL:

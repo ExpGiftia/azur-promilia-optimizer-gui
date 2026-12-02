@@ -1,0 +1,44 @@
+# 藍色星原最佳化工具 GUI
+
+[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
+
+[下載正式版 · v2.0.0](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.0.0) · [版本說明](RELEASE-NOTES.zh-TW.md)
+
+## 開始使用
+
+適用於 64 位元 Windows 10／11。下載 ZIP，將整個壓縮檔解壓縮到可寫入的資料夾，再開啟 Optimizer.exe。首次啟動時會依 Windows 顯示語言設定介面，也可以在「設定」中切換。
+
+ZIP 內含程式、公開憑證、SHA-256 校驗清單及其簽章。 [AzurPromilia-Optimizer-GUI-v2.0.0-win-x64.zip](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/download/v2.0.0/AzurPromilia-Optimizer-GUI-v2.0.0-win-x64.zip)
+
+按一下用戶端卡片，可選擇「所有伺服器」「僅限陸服」或「僅限國際服」，也能手動指定安裝資料夾。台服與陸服可能共用快取位置，清理前請先預覽。
+
+## 啟動遊戲和螢幕翻譯
+
+預設會開啟「相容模式（使用官方啟動器）」。在「設定」手動關閉相容模式後，工具才會加上直接啟動參數來啟動遊戲。相容模式下，陸服、台服與韓服可個別切換「保留啟動器」，設定會保留到這次程式關閉為止。日服固定保留啟動器，開關會維持開啟且鎖定，避免遊戲一併結束。
+
+關閉相容模式時，會提醒 TapTap、WeGame 等平台的玩家優先使用官方啟動器。等待 15 秒後可確認切換為直接啟動或取消。
+
+透過「螢幕翻譯」可單獨啟動 Foxo v0.2.0。解壓縮 Foxo 後，請在工具中選擇 Foxo.exe 所在的資料夾。日文轉簡體中文的詞彙表可依 Foxo 發布頁的說明安裝。使用線上翻譯時，需要翻譯的文字會傳送給翻譯服務。 [Foxo v0.2.0](https://github.com/ExpGiftia/Foxo/releases/tag/v0.2.0)
+
+## 效能監控與還原
+
+可預覽、清理或移轉著色器快取、管理登入時的自動修復，以及在遊戲結束後還原設定。每次監控都會建立一份 CSV，可記錄遊戲處理程序及安裝磁碟機的資料。回報問題時，請從執行記錄選單匯出記錄並開啟資料夾，附上伺服器及重現步驟。分享前請確認記錄中的個人路徑。 [GitHub Issues](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/issues)
+
+## 數位簽章
+
+由於使用自我簽署憑證，Windows 預設可能會顯示不信任發行者。工具會保留 Windows 目前的信任設定。如要手動匯入，請先核對憑證的 SHA-256。 [驗證憑證](docs/SIGNING.tw.md)
+
+## 從原始碼建置
+
+安裝 Visual Studio 的「使用 C++ 的桌面開發」及 Windows SDK。在存放庫根目錄中使用 PowerShell 執行下列指令，建置結果會儲存在 out\Optimizer.exe。測試會使用模擬用戶端及暫存資料夾。
+
+```powershell
+.\gui\Build.ps1
+.\gui\tests\Run.ps1
+```
+
+## BAT 專案與授權
+
+指令碼版本 · [CN](https://github.com/ExpGiftia/azur-promilia-optimizer-cn) · [International](https://github.com/ExpGiftia/azur-promilia-optimizer)
+
+[PolyForm Noncommercial 1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.md) · [CC BY-SA 4.0](LICENSE) · [Source Han Sans](LICENSE-Source-Han-Sans.txt) · [Foxo](LICENSE-Foxo-Icon.txt)

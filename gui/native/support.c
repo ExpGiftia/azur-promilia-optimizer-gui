@@ -66,9 +66,9 @@ void journal_start(void) {
 void journal_job(const Job *j) {
     wchar_t line[2600];
     StringCchPrintfW(line, COUNT(line),
-                     L"  scope=%s server=%s wait=%ds keepLauncher=%d shutdownWSL=%d priority=%lu duration=%dm "
+                     L"  scope=%s server=%s wait=%ds compatibilityMode=%d keepLauncher=%d shutdownWSL=%d priority=%lu duration=%dm "
                      L"interval=%ds\r\n",
-                     scope_arg(j->scope), j->client.key, j->wait, j->keep, j->wsl, j->priority,
+                     scope_arg(j->scope), j->client.key, j->wait, j->compatibilityMode, j->keep, j->wsl, j->priority,
                      j->minutes, j->interval ? j->interval : (j->action == MONITOR ? 5 : 3));
     journal_append(line);
     if (*j->client.exe) {

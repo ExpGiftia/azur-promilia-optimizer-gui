@@ -16,16 +16,17 @@
 #include <process.h>
 #include <tlhelp32.h>
 
-typedef enum { SCOPE_ALL, SCOPE_CN, SCOPE_INTERNATIONAL } ServerScope;
-const wchar_t *scope_arg(ServerScope scope);
-BOOL parse_scope(const wchar_t *arg, ServerScope *scope);
-BOOL includes_client(ServerScope scope, const wchar_t *key);
 #define CAP 1024
 #define COUNT(a) (sizeof(a) / sizeof((a)[0]))
 #define WM_LOG (WM_APP + 1)
 #define WM_DONE (WM_APP + 2)
 #define WM_VERSION (WM_APP + 3)
 typedef wchar_t Path[CAP];
+typedef enum { SCOPE_ALL, SCOPE_CN, SCOPE_INTERNATIONAL } ServerScope;
+const wchar_t *scope_arg(ServerScope scope);
+BOOL parse_scope(const wchar_t *arg, ServerScope *scope);
+BOOL includes_client(ServerScope scope, const wchar_t *key);
+
 typedef struct {
     wchar_t key[4];
     Path root, exe, launcher;
@@ -41,7 +42,6 @@ typedef enum {
     SCAN,
     PREVIEW,
     CLEAN,
-    CLEAN_PLAY,
     PLAY,
     TUNE,
     OPTIMIZE,
@@ -65,10 +65,10 @@ typedef enum {
 typedef struct {
     Action action;
     ServerScope scope;
-    BOOL keep, wsl;
+    BOOL keep, wsl, compatibilityMode;
     int wait, minutes, interval;
     DWORD priority;
-    BOOL waitExit, forceOnce, previewLaunch;
+    BOOL waitExit, forceOnce;
     Path csvFolder;
     Client client;
     Path dest;
@@ -82,9 +82,12 @@ void say(const wchar_t *format, ...);
 BOOL failure(const wchar_t *where, DWORD error);
 BOOL pathjoin(Path out, const wchar_t *dir, const wchar_t *name);
 BOOL file(const wchar_t *path);
+BOOL fill_rounded(HDC dc, RECT bounds, COLORREF color, int diameter);
+void release_rounded(void);
 BOOL directory(const wchar_t *path);
 BOOL discover(Clients *list, ServerScope scope);
 BOOL client_at(Client *c, const wchar_t *key, const wchar_t *folder);
+void retain_selected_client(Clients *list, const Client *previous, ServerScope scope);
 DWORD process_id(const wchar_t *exe);
 BOOL game_busy(void);
 BOOL snapshot_cache(ServerScope scope, Stats *stats);
@@ -92,6 +95,9 @@ BOOL cache_action(const Job *job);
 typedef struct CacheChange CacheChange;
 BOOL cache_apply(const Job *job, CacheChange **changes);
 BOOL cache_finish(CacheChange *changes, BOOL success);
+BOOL find_foxo_exe(Path exe);
+BOOL remember_foxo_exe(const wchar_t *exe);
+BOOL start_foxo_exe(const wchar_t *exe);
 BOOL system_action(const Job *job);
 BOOL monitor_action(const Job *job);
 BOOL setup_defender(BOOL remove, ServerScope scope);

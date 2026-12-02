@@ -428,7 +428,7 @@ static BOOL operate(const wchar_t *root, const wchar_t *name, void *data) {
     }
     if (!exists)
         return TRUE;
-    return walk(root, NULL, j->action == CLEAN || j->action == CLEAN_PLAY, FALSE, &ctx->s, 0, NULL, NULL,
+    return walk(root, NULL, j->action == CLEAN, FALSE, &ctx->s, 0, NULL, NULL,
                 ctx->log);
 }
 BOOL snapshot_cache(ServerScope scope, Stats *s) {
@@ -452,7 +452,7 @@ BOOL cache_apply(const Job *j, CacheChange **changes) {
     if (j->action != PREVIEW && j->action != STATUS &&
         !(j->forceOnce && (j->action == CLEAN || j->action == MOVE)) && game_busy())
         return failure(tr(L"cacheHint"), ERROR_BUSY);
-    ServerScope scope = (j->action == RESTORE_CACHE || j->action == RESTORE_ALL) ? SCOPE_ALL : j->scope;
+    ServerScope scope = j->action == RESTORE_CACHE || j->action == RESTORE_ALL ? SCOPE_ALL : j->scope;
     if (j->action == MOVE || j->action == INSTALL || j->action == HEAL) {
         Path canonical;
         DWORD n = GetFullPathNameW(j->dest, CAP, canonical, NULL);
@@ -462,8 +462,8 @@ BOOL cache_apply(const Job *j, CacheChange **changes) {
     }
     Context c = {j, {0}, changes};
     BOOL ok = each_root(scope, operate, &c);
-    if (ok && (j->action == PREVIEW || j->action == CLEAN || j->action == CLEAN_PLAY))
-        say(L"%llu %s   ·   %.1f MiB", c.s.files, tr(L"files"), c.s.bytes / 1048576.0);
+    if (ok && (j->action == PREVIEW || j->action == CLEAN))
+        say(L"%llu %s   ·   %.1f MiB", c.s.files, tr(c.s.files == 1 ? L"file" : L"files"), c.s.bytes / 1048576.0);
     return ok;
 }
 BOOL cache_action(const Job *j) {
@@ -543,7 +543,8 @@ static BOOL record_root(const wchar_t *root, const wchar_t *name, void *ctx) {
             t.wDay, t.wHour, t.wMinute, t.wSecond, utf8, sample.files, sample.bytes / 1048576.0, r->newFiles,
             r->newBytes / 1048576.0, ((LONGLONG)sample.bytes - (LONGLONG)base->bytes) / 1048576.0);
     if (r->newFiles || r->initial)
-        say(L"%s   ·   %llu %s   ·   %.1f MiB", name, sample.files, tr(L"files"), sample.bytes / 1048576.0);
+        say(L"%s   ·   %llu %s   ·   %.1f MiB", name, sample.files, tr(sample.files == 1 ? L"file" : L"files"),
+            sample.bytes / 1048576.0);
     return !ferror(r->csv);
 }
 BOOL record_cache(const Job *j, FILE *out) {

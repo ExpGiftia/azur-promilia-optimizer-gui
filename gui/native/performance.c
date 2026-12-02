@@ -152,6 +152,8 @@ static BOOL adjust(const wchar_t *path, DWORD pid, BOOL close, DWORD priority) {
     SetLastError(err);
     return ok;
 }
+static BOOL launcher_must_stay_open(const Client *c) { return !wcscmp(c->key, L"JP"); }
+
 static BOOL with_rights(const Client *c, BOOL close, DWORD priority) {
     const wchar_t *path = close ? c->launcher : c->exe;
     DWORD pid = process_id(path);
@@ -185,6 +187,52 @@ static BOOL launch(const wchar_t *exe, const wchar_t *args, const wchar_t *cwd, 
     CloseHandle(pi.hProcess);
     return !result || failure(exe, result);
 }
+static const wchar_t foxo_key[] = L"Software\\ExpGiftia\\AzurPromiliaOptimizer";
+
+static BOOL foxo_file(const wchar_t *exe) {
+    return *exe && !PathIsRelativeW(exe) && !_wcsicmp(PathFindFileNameW(exe), L"Foxo.exe") && file(exe);
+}
+
+BOOL find_foxo_exe(Path exe) {
+    DWORD bytes = sizeof(Path);
+    if (RegGetValueW(HKEY_CURRENT_USER, foxo_key, L"FoxoExe", RRF_RT_REG_SZ, NULL, exe, &bytes) == ERROR_SUCCESS &&
+        foxo_file(exe))
+        return TRUE;
+    Path root;
+    DWORD n = GetEnvironmentVariableW(L"AZUR_FOXO_HOME", root, CAP);
+    if (n && n < CAP && pathjoin(exe, root, L"Foxo.exe") && foxo_file(exe))
+        return TRUE;
+    if (pathjoin(exe, appdir, L"Foxo\\Foxo.exe") && foxo_file(exe))
+        return TRUE;
+    if (pathjoin(exe, appdir, L"Foxo.exe") && foxo_file(exe))
+        return TRUE;
+    exe[0] = 0;
+    return FALSE;
+}
+
+BOOL remember_foxo_exe(const wchar_t *exe) {
+    if (!foxo_file(exe))
+        return FALSE;
+    return RegSetKeyValueW(HKEY_CURRENT_USER, foxo_key, L"FoxoExe", REG_SZ, exe,
+                           (DWORD)((wcslen(exe) + 1) * sizeof(*exe))) == ERROR_SUCCESS;
+}
+
+BOOL start_foxo_exe(const wchar_t *exe) {
+    if (!foxo_file(exe))
+        return failure(exe, ERROR_FILE_NOT_FOUND);
+    if (process_id(exe)) {
+        say(L"%s", tr(L"foxoAlready"));
+        return TRUE;
+    }
+    Path root;
+    if (FAILED(StringCchCopyW(root, CAP, exe)) || !PathRemoveFileSpecW(root))
+        return failure(exe, ERROR_BAD_PATHNAME);
+    if (!launch(exe, L"", root, FALSE))
+        return FALSE;
+    say(L"%s", tr(L"foxoStarted"));
+    return TRUE;
+}
+
 static BOOL foxo(Path root, Path pythonw) {
     if (!GetEnvironmentVariableW(L"AZUR_FOXO_HOME", root, CAP)) {
         Path parent;
@@ -264,11 +312,12 @@ static BOOL run_settings(const Job *j, BeforeSystem *before) {
         return ok && power_plan(TRUE);
     }
     Client c = j->client;
-    BOOL start = j->action == PLAY || j->action == CLEAN_PLAY || j->action == FOXO;
-    if ((start || j->action == OPTIMIZE) && (!file(c.exe) || (c.launcher[0] && !file(c.launcher))))
+    BOOL start = j->action == PLAY || j->action == FOXO;
+    BOOL useLauncher = j->compatibilityMode && c.launcher[0];
+    if ((start || j->action == OPTIMIZE) && (!file(c.exe) || (useLauncher && !file(c.launcher))))
         return failure(tr(L"none"), ERROR_FILE_NOT_FOUND);
-    Path root, pyw;
-    if (j->action == FOXO && (wcscmp(c.key, L"JP") || !foxo(root, pyw)))
+    Path root, pyw, portable = L"";
+    if (j->action == FOXO && (wcscmp(c.key, L"JP") || (!find_foxo_exe(portable) && !foxo(root, pyw))))
         return FALSE;
     if (j->action == POWER_ONLY)
         return power_plan(FALSE);
@@ -277,13 +326,19 @@ static BOOL run_settings(const Job *j, BeforeSystem *before) {
     if (j->action == TUNE)
         return !j->wsl || run_system(L"wsl.exe", L"--shutdown", NULL);
     if (start && !process_id(c.exe)) {
-        const wchar_t *exe = *c.launcher ? c.launcher : c.exe;
+        const wchar_t *exe = useLauncher ? c.launcher : c.exe;
+        const wchar_t *args = L"";
+        if (!j->compatibilityMode) {
+            args = L"-start=azurpromilia_launcher";
+            say(L"%s", tr(L"directLaunchHint"));
+        } else if (useLauncher && !wcscmp(c.key, L"CN")) {
+            args = L"source=2";
+        }
         Path cwd;
         StringCchCopyW(cwd, CAP, exe);
         PathRemoveFileSpecW(cwd);
         say(L"%s · %s", tr(L"launch"), exe);
-        if (!process_id(exe) &&
-            !launch(exe, !wcscmp(c.key, L"CN") && *c.launcher ? L"source=2" : L"", cwd, FALSE))
+        if (!process_id(exe) && !launch(exe, args, cwd, FALSE))
             return FALSE;
     }
     ULONGLONG end = GetTickCount64() + (ULONGLONG)j->wait * 1000;
@@ -295,13 +350,16 @@ static BOOL run_settings(const Job *j, BeforeSystem *before) {
         return failure(c.exe, WAIT_TIMEOUT);
     if (!remember_priority(before, &c, j->priority))
         return FALSE;
-    if (j->action == FOXO && !process_id(pyw) && !launch(pyw, L"-m foxo", root, FALSE))
-        return FALSE;
+    if (j->action == FOXO) {
+        BOOL ok = *portable ? start_foxo_exe(portable) : process_id(pyw) || launch(pyw, L"-m foxo", root, FALSE);
+        if (!ok)
+            return FALSE;
+    }
     if (j->wsl && !run_system(L"wsl.exe", L"--shutdown", NULL))
         return FALSE;
-    if (!wcscmp(c.key, L"JP"))
-        say(L"%s", tr(L"jpHint"));
-    else if (!j->keep && process_id(c.launcher)) {
+    if (!j->compatibilityMode || j->keep || launcher_must_stay_open(&c))
+        return TRUE;
+    if (process_id(c.launcher)) {
         while (!ready(pid) && GetTickCount64() < end && process_id(c.exe) == pid)
             if (WaitForSingleObject(cancelMonitor, 400) == WAIT_OBJECT_0)
                 return failure(c.exe, ERROR_CANCELLED);
@@ -407,7 +465,8 @@ int worker_entry(int argc, wchar_t **v) {
     if (argc == 4 && !wcscmp(v[1], L"--heal")) {
         Job j = {0};
         j.action = HEAL;
-        if (!parse_scope(v[2], &j.scope)) return ERROR_INVALID_PARAMETER;
+        if (!parse_scope(v[2], &j.scope))
+            return ERROR_INVALID_PARAMETER;
         if (FAILED(StringCchCopyW(j.dest, CAP, v[3])))
             return 1;
         HANDLE gate = CreateMutexW(NULL, FALSE, L"Local\\ExpGiftia.Optimizer.Native.Operation");
@@ -451,7 +510,7 @@ int worker_entry(int argc, wchar_t **v) {
             const wchar_t *p = close ? c->launcher : c->exe;
             if (_wcsicmp(p, v[5]) || pid != process_id(p))
                 continue;
-            if (close && (!wcscmp(c->key, L"JP") || !ready(process_id(c->exe))))
+            if (close && (launcher_must_stay_open(c) || !ready(process_id(c->exe))))
                 continue;
             ok = adjust(p, pid, close, priority);
             break;
@@ -474,6 +533,7 @@ void describe_power(void) {
     say(L"Power · %s", id);
     LocalFree(plan);
     Path state;
-    if (!power_state_path(state)) return;
+    if (!power_state_path(state))
+        return;
     say(L"%s · %s", tr(L"restorePower"), file(state) ? state : L"Balanced");
 }

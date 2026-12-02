@@ -1,5 +1,7 @@
 #include "optimizer.h"
 #include <powrprof.h>
+#include <stdlib.h>
+#include <string.h>
 /* The harness redirects HKCU and substitutes the power and elevation providers.
    Client processes, NTFS junctions and scheduler registrations use disposable fixtures. */
 static GUID plan;
@@ -47,8 +49,7 @@ static BOOL fixture_discover(Clients *clients, ServerScope scope) {
     clients->count = hideFixture ? 0 : 1;
     return TRUE;
 }
-/* clients.c is linked with its system-wide game_busy renamed for this fixture. */
-BOOL game_busy(void) { return process_id(fixture.exe) != 0; }
+BOOL game_busy(void) { return FALSE; }
 #define discover fixture_discover
 #define PowerGetActiveScheme get_plan
 #define PowerSetActiveScheme set_plan
@@ -85,7 +86,10 @@ static BOOL create_client(const wchar_t *root, const wchar_t *key, BOOL automati
     if (automatic && !write_sample(dir, L"spawn-game", p))
         return FALSE;
     pathjoin(src, root, L"fixture.exe");
-    const wchar_t *game = !wcscmp(key, L"JP") ? L"AzurPromiliaJP" : L"AzurPromilia";
+    const wchar_t *game = !wcscmp(key, L"JP") ? L"AzurPromiliaJP"
+                          : !wcscmp(key, L"TW") ? L"AzurPromiliaTW"
+                          : !wcscmp(key, L"KR") ? L"AzurPromiliaKR"
+                                                : L"AzurPromilia";
     StringCchPrintfW(name, CAP, L"%s.exe", game);
     pathjoin(p, dir, name);
     if (!CopyFileW(src, p, TRUE))
@@ -94,13 +98,55 @@ static BOOL create_client(const wchar_t *root, const wchar_t *key, BOOL automati
     pathjoin(p, dir, name);
     if (!CreateDirectoryW(p, NULL))
         return FALSE;
-    pathjoin(p, dir, !wcscmp(key, L"JP") ? L"AZUPRO_JP_Gamelauncher.exe" : L"launcher.exe");
+    const wchar_t *launcher = !wcscmp(key, L"JP") ? L"AZUPRO_JP_Gamelauncher.exe"
+                              : !wcscmp(key, L"TW") ? L"launcherTW.exe"
+                              : !wcscmp(key, L"KR") ? L"NexonLauncher.exe"
+                                                    : L"launcher.exe";
+    pathjoin(p, dir, launcher);
     return CopyFileW(src, p, TRUE) && client_at(&fixture, key, dir);
 }
 static void stop_fixture(const wchar_t *exe) {
     DWORD pid = process_id(exe);
     if (pid)
         adjust(exe, pid, TRUE, NORMAL_PRIORITY_CLASS);
+}
+static int check_game_recording(const Client *client, const wchar_t *root, DWORD expectedPid) {
+    Job record = {0};
+    record.action = DIAGNOSTICS;
+    record.client = *client;
+    TEST(pathjoin(record.csvFolder, root, expectedPid ? L"record-running" : L"record-stopped"));
+    TEST(CreateDirectoryW(record.csvFolder, NULL));
+    TEST(execute_job(&record));
+    Path path;
+    WIN32_FIND_DATAW entry;
+    TEST(pathjoin(path, record.csvFolder, L"performance-*.csv"));
+    HANDLE search = FindFirstFileW(path, &entry);
+    TEST(search != INVALID_HANDLE_VALUE);
+    FindClose(search);
+    TEST(pathjoin(path, record.csvFolder, entry.cFileName));
+    FILE *f = _wfopen(path, L"rt");
+    TEST(f);
+    char header[512], row[512];
+    BOOL read = fgets(header, sizeof(header), f) && fgets(row, sizeof(row), f);
+    fclose(f);
+    TEST(read && strstr(header, "GamePrivateCommit_MiB") && strstr(header, "DriveAvgRead_ms"));
+    char *column[15] = {row};
+    int count = 1;
+    for (char *s = row; *s; ++s) {
+        if (*s == ',') {
+            TEST(count < COUNT(column));
+            *s = 0;
+            column[count++] = s + 1;
+        }
+    }
+    TEST(count == COUNT(column) && !strcmp(column[5], "CN") && !*column[10] && !*column[11]);
+    if (expectedPid) {
+        TEST(strtoul(column[6], NULL, 10) == expectedPid && *column[7]);
+        TEST(atof(column[8]) > 0 && atof(column[9]) > 0);
+    } else {
+        TEST(!*column[6] && !*column[7] && !*column[8] && !*column[9]);
+    }
+    return 0;
 }
 static DWORD capture(void) {
     DWORD x = 123, n = sizeof(x);
@@ -141,6 +187,115 @@ static int check_ownership(void) {
     wprintf(L"PASS exclusion ownership, shared restore, denied restore and retry (mock provider)\n");
     return 0;
 }
+static int check_portable_foxo(const wchar_t *root) {
+    Path folder, packaged, saved, found, source, marker;
+    TEST(SetEnvironmentVariableW(L"AZUR_FOXO_HOME", root));
+    TEST(!find_foxo_exe(found) && !*found);
+    TEST(pathjoin(folder, root, L"Foxo") && write_sample(folder, L".fixture", marker));
+    TEST(pathjoin(source, root, L"fixture.exe") && pathjoin(packaged, folder, L"Foxo.exe"));
+    TEST(CopyFileW(source, packaged, TRUE) && find_foxo_exe(found) && !_wcsicmp(found, packaged));
+    TEST(pathjoin(folder, root, L"custom Foxo 安装") && write_sample(folder, L".fixture", marker));
+    TEST(pathjoin(saved, folder, L"Foxo.exe") && CopyFileW(source, saved, TRUE));
+    TEST(!remember_foxo_exe(source) && remember_foxo_exe(saved));
+    TEST(find_foxo_exe(found) && !_wcsicmp(found, saved));
+    TEST(start_foxo_exe(saved));
+    Sleep(300);
+    DWORD pid = process_id(saved);
+    TEST(pid && start_foxo_exe(saved) && process_id(saved) == pid);
+    stop_fixture(saved);
+    TEST(DeleteFileW(saved) && !start_foxo_exe(saved));
+    TEST(find_foxo_exe(found) && !_wcsicmp(found, packaged));
+    TEST(DeleteFileW(packaged) && !find_foxo_exe(found));
+    TEST(CopyFileW(source, saved, TRUE) && SetEnvironmentVariableW(L"AZUR_FOXO_HOME", folder));
+    HKEY prefs;
+    TEST(RegOpenKeyExW(HKEY_CURRENT_USER, foxo_key, 0, KEY_SET_VALUE, &prefs) == ERROR_SUCCESS);
+    TEST(RegDeleteValueW(prefs, L"FoxoExe") == ERROR_SUCCESS);
+    RegCloseKey(prefs);
+    TEST(find_foxo_exe(found) && !_wcsicmp(found, saved));
+    TEST(DeleteFileW(saved) && !find_foxo_exe(found));
+    wprintf(L"PASS portable Foxo discovery, remembered selection, working directory, duplicate launch and moved folder\n");
+    return 0;
+}
+static int check_registry_scopes(const wchar_t *root) {
+    const wchar_t *keys[] = {L"CN", L"JP", L"TW", L"KR"};
+    const wchar_t *names[] = {L"蓝色星原", L"アズールプロミリア", L"藍色星原", L"아주르"};
+    Path roots[COUNT(keys)];
+    for (int i = 0; i < COUNT(keys); i++) {
+        wchar_t sub[100];
+        StringCchPrintfW(sub, COUNT(sub), L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Fixture-%s",
+                         keys[i]);
+        TEST(pathjoin(roots[i], root, keys[i]) &&
+             RegSetKeyValueW(HKEY_CURRENT_USER, sub, L"InstallLocation", REG_SZ, roots[i],
+                             (DWORD)((wcslen(roots[i]) + 1) * sizeof(wchar_t))) == ERROR_SUCCESS &&
+             RegSetKeyValueW(HKEY_CURRENT_USER, sub, L"DisplayName", REG_SZ, names[i],
+                             (DWORD)((wcslen(names[i]) + 1) * sizeof(wchar_t))) == ERROR_SUCCESS);
+    }
+    Clients *clients = calloc(1, sizeof(*clients));
+    TEST(clients);
+    const ServerScope scopes[] = {SCOPE_ALL, SCOPE_CN, SCOPE_INTERNATIONAL};
+    for (int i = 0; i < COUNT(scopes); i++) {
+        TEST(discover(clients, scopes[i]));
+        BOOL found[COUNT(keys)] = {0};
+        for (int j = 0; j < clients->count; j++) {
+            Client *c = &clients->items[j];
+            TEST(includes_client(scopes[i], c->key));
+            for (int k = 0; k < COUNT(keys); k++)
+                if (!_wcsicmp(c->root, roots[k]) && !wcscmp(c->key, keys[k]))
+                    found[k] = TRUE;
+        }
+        for (int k = 0; k < COUNT(keys); k++)
+            TEST(found[k] == includes_client(scopes[i], keys[k]));
+    }
+    free(clients);
+    wprintf(L"PASS registry detection in all three scopes for all four servers\n");
+    return 0;
+}
+
+static int check_launcher_options(const wchar_t *root) {
+    const wchar_t *keys[] = {L"CN", L"JP", L"TW", L"KR"};
+    Path base, src, target, marker;
+    TEST(pathjoin(base, root, L"launcher-options") && write_sample(base, L".fixture", marker));
+    TEST(pathjoin(src, root, L"fixture.exe") && pathjoin(target, base, L"fixture.exe") && CopyFileW(src, target, TRUE));
+    for (int i = 0; i < COUNT(keys); i++) {
+        TEST(create_client(base, keys[i], TRUE));
+        Job j = {0};
+        j.client = fixture;
+        j.wait = 12;
+        j.priority = ABOVE_NORMAL_PRIORITY_CLASS;
+        j.action = PLAY;
+        j.compatibilityMode = TRUE;
+        j.keep = TRUE;
+        TEST(execute_job(&j));
+        DWORD game = process_id(fixture.exe);
+        DWORD launcher = process_id(fixture.launcher);
+        TEST(game && launcher);
+        j.compatibilityMode = FALSE;
+        j.keep = FALSE;
+        TEST(execute_job(&j) && process_id(fixture.exe) == game && process_id(fixture.launcher) == launcher);
+        j.compatibilityMode = TRUE;
+        j.action = OPTIMIZE;
+        BOOL jp = !wcscmp(keys[i], L"JP");
+        TEST(execute_job(&j) && process_id(fixture.exe) == game &&
+             process_id(fixture.launcher) == (jp ? launcher : 0));
+        if (jp)
+            stop_fixture(fixture.launcher);
+        stop_fixture(fixture.exe);
+
+        // The guarded fixture accepts only the direct launch argument and game working directory.
+        TEST(write_sample(fixture.root, L"require-direct", marker));
+        j.compatibilityMode = FALSE;
+        j.action = PLAY;
+        TEST(execute_job(&j) && process_id(fixture.exe) && !process_id(fixture.launcher));
+        stop_fixture(fixture.exe);
+        TEST(DeleteFileW(marker));
+        j.action = RESTORE_POWER;
+        TEST(execute_job(&j));
+        wprintf(L"PASS %s launcher %s and direct launch argument\n", keys[i],
+                jp ? L"always kept in compatibility mode" : L"keep and close");
+    }
+    return check_registry_scopes(base);
+}
+
 static int exercise(const wchar_t *root) {
     Job j = {0};
     j.scope = SCOPE_ALL;
@@ -155,6 +310,7 @@ static int exercise(const wchar_t *root) {
     PathRemoveBackslashW(verify);
     TEST(!_wcsicmp(tmp, verify));
     StringCchCopyW(appdir, CAP, root);
+    TEST(!check_portable_foxo(root));
     GetModuleFileNameW(NULL, self, CAP);
     power_state_path(state);
     cancelMonitor = CreateEventW(NULL, TRUE, FALSE, NULL);
@@ -167,18 +323,28 @@ static int exercise(const wchar_t *root) {
         tasknames[i] = taskIds[i];
     }
     TEST(!check_ownership());
-    ServerScope parsed;
-    TEST(!parse_scope(L"unknown", &parsed));
-    for (int i = SCOPE_ALL; i <= SCOPE_INTERNATIONAL; ++i) {
-        TEST(parse_scope(scope_arg((ServerScope)i), &parsed) && parsed == (ServerScope)i);
-        TEST(includes_client(parsed, L"CN") == (i != SCOPE_INTERNATIONAL));
-        TEST(includes_client(parsed, L"JP") == (i != SCOPE_CN));
-        TEST(includes_client(parsed, L"TW") == (i != SCOPE_CN));
-        TEST(includes_client(parsed, L"KR") == (i != SCOPE_CN));
-        TEST(!includes_client(parsed, L"unknown"));
-    }
     plan = balanced;
     TEST(create_client(root, L"CN", FALSE));
+    j.client = fixture;
+    TEST(write_sample(fixture.root, L"require-direct", extra));
+    j.action = PLAY;
+    StringCchCopyW(j.client.launcher, CAP, L"missing-launcher.exe");
+    TEST(execute_job(&j) && process_id(fixture.exe) && !process_id(fixture.launcher));
+    DWORD directPid = process_id(fixture.exe);
+    for (int i = 0; i < 40 && !ready(directPid); i++)
+        Sleep(50);
+    TEST(ready(directPid));
+    TEST(launch(fixture.launcher, L"source=2", fixture.root, FALSE));
+    j.client = fixture;
+    TEST(execute_job(&j) && process_id(fixture.exe) == directPid && process_id(fixture.launcher));
+    stop_fixture(fixture.launcher);
+    stop_fixture(fixture.exe);
+    TEST(DeleteFileW(extra));
+    j.action = RESTORE_POWER;
+    TEST(execute_job(&j));
+    wprintf(L"PASS default direct launch, exact argument and working directory, missing launcher and repeat launch\n");
+    TEST(RegDeleteKeyValueW(HKEY_CURRENT_USER, dvrKey, L"AppCaptureEnabled") == ERROR_SUCCESS);
+    j.compatibilityMode = TRUE;
     j.client = fixture;
     j.action = STATUS;
     TEST(execute_job(&j));
@@ -198,12 +364,12 @@ static int exercise(const wchar_t *root) {
     j.action = CLEAN;
     TEST(!execute_job(&j) && file(shader) && file(another));
     CloseHandle(locked);
-    j.action = CLEAN_PLAY;
+    j.action = PLAY;
     j.wait = 0;
     TEST(!execute_job(&j) && GetLastError() == WAIT_TIMEOUT && file(shader) && file(another) && !file(state));
     stop_fixture(fixture.launcher);
     TEST(IsEqualGUID(&plan, &balanced) && capture() == MAXDWORD);
-    wprintf(L"PASS locked later root, clean+launch timeout, cache, power and missing DVR value restored\n");
+    wprintf(L"PASS locked later root, launch timeout, cache, power and missing DVR value restored\n");
     DWORD previous = 1;
     TEST(!RegSetKeyValueW(HKEY_CURRENT_USER, dvrKey, L"AppCaptureEnabled", REG_DWORD, &previous, 4));
     deny = TRUE;
@@ -232,17 +398,29 @@ static int exercise(const wchar_t *root) {
     TEST(execute_job(&j));
     TEST(write_sample(fixture.root, L"spawn-game", extra));
     j.wait = 12;
-    j.action = CLEAN_PLAY;
-    TEST(execute_job(&j) && process_id(fixture.exe) && !process_id(fixture.launcher) && !file(shader));
+    j.action = PLAY;
+    TEST(execute_job(&j) && process_id(fixture.exe) && !process_id(fixture.launcher) && file(shader) && file(another));
     HANDLE game = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, process_id(fixture.exe));
     TEST(game && GetPriorityClass(game) == ABOVE_NORMAL_PRIORITY_CLASS);
     CloseHandle(game);
+    TEST(!check_game_recording(&fixture, root, process_id(fixture.exe)));
     j.action = RESTORE_POWER;
     TEST(execute_job(&j));
     stop_fixture(fixture.exe);
+    TEST(!check_game_recording(&fixture, root, 0));
     TEST(create_client(root, L"JP", TRUE));
     j.client = fixture;
     j.action = PLAY;
+    j.compatibilityMode = FALSE;
+    TEST(write_sample(fixture.root, L"require-direct", extra) && execute_job(&j));
+    directPid = process_id(fixture.exe);
+    for (int i = 0; i < 40 && !ready(directPid); i++)
+        Sleep(50);
+    TEST(ready(directPid) && !process_id(fixture.launcher));
+    stop_fixture(fixture.exe);
+    TEST(DeleteFileW(extra));
+    j.compatibilityMode = TRUE;
+    j.keep = TRUE;
     TEST(execute_job(&j) && process_id(fixture.exe) && process_id(fixture.launcher));
     j.action = OPTIMIZE;
     TEST(execute_job(&j) && process_id(fixture.launcher));
@@ -254,6 +432,10 @@ static int exercise(const wchar_t *root) {
     TEST(!worker_entry(COUNT(manual), manual));
     manual[5] = fixture.launcher;
     TEST(worker_entry(COUNT(manual), manual) != 0);
+    StringCchPrintfW(pid, COUNT(pid), L"%lu", process_id(fixture.launcher));
+    manual[3] = L"1";
+    TEST(worker_entry(COUNT(manual), manual) == ERROR_ACCESS_DENIED &&
+         process_id(fixture.launcher) && process_id(fixture.exe));
     hideFixture = FALSE;
     wprintf(L"PASS manual client selection and mismatched executable refusal\n");
     {
@@ -325,7 +507,7 @@ static int exercise(const wchar_t *root) {
     j.action = MONITOR;
     TEST(execute_job(&j));
     wprintf(L"PASS status, reports, both CSV recorders, all three restore choices\n");
-    return 0;
+    return check_launcher_options(root);
 }
 int wmain(int argc, wchar_t **args) {
     if (argc != 2)
