@@ -44,8 +44,14 @@ int wmain(int argc, wchar_t **args) {
     pathjoin(shader, tmp, L"manjuu\\AzurPromilia\\ShaderProgramCodeCache\\test.spcb");
     pathjoin(backup, tmp, L"manjuu\\AzurPromilia\\ShaderProgramCodeCache.ram-backup\\test.spcb");
     Stats s = {0};
-    CHECK(snapshot_cache(FALSE, &s) && s.files == 1 && s.bytes == 5 && file(shader));
+    CHECK(snapshot_cache(SCOPE_CN, &s) && s.files == 1 && s.bytes == 5 && file(shader));
+    CHECK(sample(tmp, L"YostarJP\\AzurPromiliaJP\\ShaderProgramCodeCache"));
+    CHECK(sample(tmp, L"nexon\\AzurPromiliaKR\\ShaderProgramCodeCache"));
+    CHECK(snapshot_cache(SCOPE_ALL, &s) && s.files == 3);
+    CHECK(snapshot_cache(SCOPE_INTERNATIONAL, &s) && s.files == 3);
+    CHECK(snapshot_cache(SCOPE_CN, &s) && s.files == 1);
     Job j = {0};
+    j.scope = SCOPE_CN;
     j.action = MOVE;
     pathjoin(j.dest, tmp, L"AzurPromilia_Cache");
     CHECK(!cache_action(&j) && file(shader));

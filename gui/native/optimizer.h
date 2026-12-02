@@ -16,9 +16,10 @@
 #include <process.h>
 #include <tlhelp32.h>
 
-#ifndef MAINLAND
-#define MAINLAND 0
-#endif
+typedef enum { SCOPE_ALL, SCOPE_CN, SCOPE_INTERNATIONAL } ServerScope;
+const wchar_t *scope_arg(ServerScope scope);
+BOOL parse_scope(const wchar_t *arg, ServerScope *scope);
+BOOL includes_client(ServerScope scope, const wchar_t *key);
 #define CAP 1024
 #define COUNT(a) (sizeof(a) / sizeof((a)[0]))
 #define WM_LOG (WM_APP + 1)
@@ -63,7 +64,8 @@ typedef enum {
 } Action;
 typedef struct {
     Action action;
-    BOOL all, keep, wsl;
+    ServerScope scope;
+    BOOL keep, wsl;
     int wait, minutes, interval;
     DWORD priority;
     BOOL waitExit, forceOnce, previewLaunch;
@@ -81,18 +83,18 @@ BOOL failure(const wchar_t *where, DWORD error);
 BOOL pathjoin(Path out, const wchar_t *dir, const wchar_t *name);
 BOOL file(const wchar_t *path);
 BOOL directory(const wchar_t *path);
-BOOL discover(Clients *list, BOOL all);
+BOOL discover(Clients *list, ServerScope scope);
 BOOL client_at(Client *c, const wchar_t *key, const wchar_t *folder);
 DWORD process_id(const wchar_t *exe);
 BOOL game_busy(void);
-BOOL snapshot_cache(BOOL all, Stats *stats);
+BOOL snapshot_cache(ServerScope scope, Stats *stats);
 BOOL cache_action(const Job *job);
 typedef struct CacheChange CacheChange;
 BOOL cache_apply(const Job *job, CacheChange **changes);
 BOOL cache_finish(CacheChange *changes, BOOL success);
 BOOL system_action(const Job *job);
 BOOL monitor_action(const Job *job);
-BOOL setup_defender(BOOL remove, BOOL all);
+BOOL setup_defender(BOOL remove, ServerScope scope);
 BOOL dvr(void);
 BOOL run_system(const wchar_t *name, const wchar_t *args, DWORD *code);
 BOOL execute_job(const Job *job);
@@ -103,7 +105,7 @@ int worker_entry(int argc, wchar_t **argv);
 
 BOOL record_cache(const Job *j, FILE *out);
 
-size_t cache_folders(BOOL all, Path *paths, size_t cap);
+size_t cache_folders(ServerScope scope, Path *paths, size_t cap);
 void describe_power(void);
 
 void journal_start(void);
@@ -113,4 +115,4 @@ void journal_end(void);
 void open_logs(void);
 void export_log(BOOL errorReport);
 BOOL show_error(const wchar_t *message, const wchar_t *pathLabel, const wchar_t *path,
-                const wchar_t *folderPath, BOOL allowReport);
+                const wchar_t *folderPath, ServerScope scopeowReport);

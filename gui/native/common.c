@@ -57,3 +57,23 @@ BOOL run_system(const wchar_t *name, const wchar_t *args, DWORD *code) {
         *code = result;
     return result == 0 || failure(name, result);
 }
+
+const wchar_t *scope_arg(ServerScope scope) {
+    if (scope == SCOPE_CN) return L"local";
+    if (scope == SCOPE_INTERNATIONAL) return L"international";
+    return L"all";
+}
+BOOL parse_scope(const wchar_t *arg, ServerScope *scope) {
+    const ServerScope scopes[] = {SCOPE_ALL, SCOPE_CN, SCOPE_INTERNATIONAL};
+    for (int i = 0; i < COUNT(scopes); i++) {
+        if (!wcscmp(arg, scope_arg(scopes[i]))) {
+            *scope = scopes[i];
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+BOOL includes_client(ServerScope scope, const wchar_t *key) {
+    if (!wcscmp(key, L"CN")) return scope != SCOPE_INTERNATIONAL;
+    return scope != SCOPE_CN && (!wcscmp(key, L"JP") || !wcscmp(key, L"TW") || !wcscmp(key, L"KR"));
+}

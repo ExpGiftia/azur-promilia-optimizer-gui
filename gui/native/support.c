@@ -39,7 +39,7 @@ static BOOL ensure_log_dir(BOOL fallback) {
         if (FAILED(SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, SHGFP_TYPE_CURRENT, base)))
             return FALSE;
         if (!pathjoin(dir, base,
-                      MAINLAND ? L"ExpGiftia\\Promilia-CN\\logs" : L"ExpGiftia\\Promilia-International\\logs"))
+                      L"ExpGiftia\\Promilia-GUI\\logs"))
             return FALSE;
     } else if (!pathjoin(dir, appdir, L"logs"))
         return FALSE;
@@ -60,7 +60,7 @@ void journal_start(void) {
                  RRF_RT_REG_SZ, NULL, build, &n);
     StringCchPrintfW(line, COUNT(line),
                      L"Azur Promilia Optimizer | native x64 | " OPT_VER L" | %s | Windows build %s | UI %d\r\n",
-                     MAINLAND ? L"CN" : L"International", build, language);
+                     L"GUI", build, language);
     journal_append(line);
 }
 void journal_job(const Job *j) {
@@ -68,7 +68,7 @@ void journal_job(const Job *j) {
     StringCchPrintfW(line, COUNT(line),
                      L"  scope=%s server=%s wait=%ds keepLauncher=%d shutdownWSL=%d priority=%lu duration=%dm "
                      L"interval=%ds\r\n",
-                     j->all ? L"all" : L"default", j->client.key, j->wait, j->keep, j->wsl, j->priority,
+                     scope_arg(j->scope), j->client.key, j->wait, j->keep, j->wsl, j->priority,
                      j->minutes, j->interval ? j->interval : (j->action == MONITOR ? 5 : 3));
     journal_append(line);
     if (*j->client.exe) {
@@ -101,7 +101,7 @@ static BOOL save_log(Path out) {
         for (int attempt = 0; attempt < 32; attempt++) {
             wchar_t leaf[160];
             StringCchPrintfW(leaf, COUNT(leaf), L"Optimizer-%s-%04d%02d%02d-%02d%02d%02d-%lu-%u.log",
-                             MAINLAND ? L"CN" : L"INT", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute,
+                             L"GUI", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute,
                              t.wSecond, GetCurrentProcessId(), ++seq);
             if (!pathjoin(out, logDir, leaf))
                 break;
@@ -144,8 +144,7 @@ void export_log(BOOL errorReport) {
     say(L"%s · %s", tr(L"exportLog"), out);
     BOOL opened = show_dir();
     if (errorReport && show_error(tr(L"reportHint"), tr(L"logPath"), out, logDir, TRUE)) {
-        const wchar_t *url = MAINLAND ? L"https://github.com/ExpGiftia/azur-promilia-optimizer-cn/issues/new"
-                                      : L"https://github.com/ExpGiftia/azur-promilia-optimizer/issues/new";
+        const wchar_t *url = L"https://github.com/ExpGiftia/azur-promilia-optimizer-gui/issues/new";
         if ((INT_PTR)ShellExecuteW(mainwin, L"open", url, NULL, NULL, SW_SHOWNORMAL) <= 32)
             show_error(tr(L"browserError"), L"GitHub Issues", url, logDir, FALSE);
     } else if (!errorReport && !opened)

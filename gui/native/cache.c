@@ -255,16 +255,16 @@ static BOOL walk(const wchar_t *dir, const wchar_t *dest, BOOL clean, BOOL shade
     return ok && (err == ERROR_NO_MORE_FILES || failure(dir, err));
 }
 typedef BOOL (*RootFn)(const wchar_t *, const wchar_t *, void *);
-static BOOL each_root(BOOL all, RootFn fn, void *ctx) {
+static BOOL each_root(ServerScope scope, RootFn fn, void *ctx) {
     Path temp, p, nexon;
     if (!GetTempPathW(CAP, temp))
         return FALSE;
     const wchar_t *names[] = {L"manjuu\\AzurPromilia", L"manju\\AzurPromilia", L"YostarJP\\AzurPromiliaJP"};
-    for (int i = 0; i < (MAINLAND && !all ? 2 : 3); i++) {
+    for (int i = 0; i < (scope == SCOPE_CN ? 2 : 3); i++) {
         if (!pathjoin(p, temp, names[i]) || !fn(p, names[i], ctx))
             return FALSE;
     }
-    if (MAINLAND && !all)
+    if (scope == SCOPE_CN)
         return TRUE;
     pathjoin(nexon, temp, L"nexon");
     if (!directory(nexon) || !physical(nexon))
@@ -431,11 +431,11 @@ static BOOL operate(const wchar_t *root, const wchar_t *name, void *data) {
     return walk(root, NULL, j->action == CLEAN || j->action == CLEAN_PLAY, FALSE, &ctx->s, 0, NULL, NULL,
                 ctx->log);
 }
-BOOL snapshot_cache(BOOL all, Stats *s) {
+BOOL snapshot_cache(ServerScope scope, Stats *s) {
     Job j = {0};
     j.action = PREVIEW;
     Context c = {&j};
-    BOOL ok = each_root(all, operate, &c);
+    BOOL ok = each_root(scope, operate, &c);
     *s = c.s;
     return ok;
 }
@@ -452,7 +452,7 @@ BOOL cache_apply(const Job *j, CacheChange **changes) {
     if (j->action != PREVIEW && j->action != STATUS &&
         !(j->forceOnce && (j->action == CLEAN || j->action == MOVE)) && game_busy())
         return failure(tr(L"cacheHint"), ERROR_BUSY);
-    BOOL all = j->all || j->action == RESTORE_CACHE || j->action == RESTORE_ALL;
+    ServerScope scope = (j->action == RESTORE_CACHE || j->action == RESTORE_ALL) ? SCOPE_ALL : j->scope;
     if (j->action == MOVE || j->action == INSTALL || j->action == HEAL) {
         Path canonical;
         DWORD n = GetFullPathNameW(j->dest, CAP, canonical, NULL);
@@ -461,7 +461,7 @@ BOOL cache_apply(const Job *j, CacheChange **changes) {
             return failure(j->dest, ERROR_BAD_PATHNAME);
     }
     Context c = {j, {0}, changes};
-    BOOL ok = each_root(all, operate, &c);
+    BOOL ok = each_root(scope, operate, &c);
     if (ok && (j->action == PREVIEW || j->action == CLEAN || j->action == CLEAN_PLAY))
         say(L"%llu %s   ·   %.1f MiB", c.s.files, tr(L"files"), c.s.bytes / 1048576.0);
     return ok;
@@ -554,7 +554,7 @@ BOOL record_cache(const Job *j, FILE *out) {
     ULONGLONG end = GetTickCount64() + 60000ull * j->minutes;
     BOOL ok;
     do {
-        ok = each_root(j->all, record_root, &r) && fflush(out) == 0;
+        ok = each_root(j->scope, record_root, &r) && fflush(out) == 0;
         r.initial = FALSE;
     } while (ok && GetTickCount64() < end &&
              WaitForSingleObject(cancelMonitor, j->interval > 0 ? j->interval * 1000 : 5000) == WAIT_TIMEOUT);
@@ -583,8 +583,8 @@ static BOOL list_existing(const wchar_t *root, const wchar_t *name, void *ctx) {
         StringCchCopyW(f->paths[f->count++], CAP, root);
     return TRUE;
 }
-size_t cache_folders(BOOL all, Path *paths, size_t cap) {
+size_t cache_folders(ServerScope scope, Path *paths, size_t cap) {
     Folders f = {paths, 0, cap};
-    each_root(all, list_existing, &f);
+    each_root(scope, list_existing, &f);
     return f.count;
 }

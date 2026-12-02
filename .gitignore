@@ -1,6 +1,6 @@
-# 运行期产物，不提交
-*.log
-*.csv
-状态-电源方案.txt
-*.tmp
-/Optimizer.exe
+/out/
+/bin/logs/
+/bin/*.csv
+/bin/*-state.txt
+*.obj
+*.res

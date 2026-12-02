@@ -72,8 +72,8 @@ BOOL client_at(Client *c, const wchar_t *key, const wchar_t *root) {
     StringCchCopyW(c->key, 4, key);
     return TRUE;
 }
-static void add(Clients *v, const wchar_t *key, const wchar_t *dir, BOOL all) {
-    if (!dir[0] || (!MAINLAND && !wcscmp(key, L"CN")) || (MAINLAND && !all && wcscmp(key, L"CN")) ||
+static void add(Clients *v, const wchar_t *key, const wchar_t *dir, ServerScope scope) {
+    if (!dir[0] || !includes_client(scope, key) ||
         v->count >= COUNT(v->items))
         return;
     Client c;
@@ -84,7 +84,7 @@ static void add(Clients *v, const wchar_t *key, const wchar_t *dir, BOOL all) {
             return;
     v->items[v->count++] = c;
 }
-BOOL discover(Clients *v, BOOL all) {
+BOOL discover(Clients *v, ServerScope scope) {
     v->count = 0;
     const wchar_t *uninstall = L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall";
     for (int view = 0; view < 3; view++) {
@@ -113,7 +113,7 @@ BOOL discover(Clients *v, BOOL all) {
                 if (!key && (StrStrIW(name, L"Azur Promilia") || StrStrIW(name, L"AzurPromilia")))
                     key = StrStrIW(dir, L"Nexon") ? L"KR" : StrStrIW(dir, L"Yostar") ? L"JP" : NULL;
                 if (key)
-                    add(v, key, dir, all);
+                    add(v, key, dir, scope);
             }
         }
         RegCloseKey(base);
@@ -126,18 +126,17 @@ BOOL discover(Clients *v, BOOL all) {
             if (GetDriveTypeW(drive) != DRIVE_FIXED)
                 continue;
             pathjoin(p, drive, L"AzurPromilia");
-            if (MAINLAND)
-                add(v, L"CN", p, all);
-            else {
+            add(v, L"CN", p, scope);
+            if (scope != SCOPE_CN) {
                 Path tw;
                 unsigned budget = 120;
                 if (find_file(p, L"AzurPromiliaTW.exe", 3, tw, &budget))
-                    add(v, L"TW", p, all);
+                    add(v, L"TW", p, scope);
             }
             pathjoin(p, drive, L"YostarGames");
-            add(v, L"JP", p, all);
+            add(v, L"JP", p, scope);
             pathjoin(p, drive, L"Nexon");
-            add(v, L"KR", p, all);
+            add(v, L"KR", p, scope);
         }
     return TRUE;
 }

@@ -109,7 +109,7 @@ static HWND btn[B_LAST - B_THEME], logview;
 static HFONT font, captionFont, bold, title, num, mono, icons;
 static HBRUSH bgBrush, editBrush;
 static COLORREF bg, card, inner, fg, muted, accent;
-static BOOL dark, admin, all, keep, wsl, autoscroll = TRUE, busy, updating;
+static BOOL dark, admin, keep, wsl, autoscroll = TRUE, busy, updating;
 static int theme = 0, waitSec = 180, minutes = 5, selected = -1, dpi = 96, logTop = 510;
 static BOOL expanded;
 static BOOL hasWsl;
@@ -122,6 +122,7 @@ static int priorityIndex = 2, interval = 0;
 static BOOL waitExit = FALSE, forceOnce = FALSE, previewLaunch = FALSE;
 static Path csvFolder;
 static const DWORD priorities[] = {NORMAL_PRIORITY_CLASS, ABOVE_NORMAL_PRIORITY_CLASS, HIGH_PRIORITY_CLASS};
+static ServerScope scope = SCOPE_ALL;
 static Clients installed, pending;
 static Stats stats, pendingStats;
 static BOOL statsOK, computedOK;
@@ -309,7 +310,7 @@ static void captions(void) {
     SetWindowTextW(btn[B_WAIT - B_THEME], sec);
     SetWindowTextW(mainwin, tr(L"title"));
     StringCchPrintfW(versionLine, COUNT(versionLine), L"Azur Promilia   /   %s   /   v" OPT_VER,
-                     tr(MAINLAND ? L"editionCN" : L"editionINT"));
+                     tr(scope == SCOPE_CN ? L"scopeCN" : scope == SCOPE_INTERNATIONAL ? L"scopeINT" : L"scopeAll"));
 }
 static void paint_card(HDC dc, int index, const wchar_t *name, const wchar_t *value, const wchar_t *sub) {
     int W = width(), w = (W - 40 - 27) / 4, x = 20 + index * (w + 9);
@@ -446,7 +447,7 @@ static unsigned __stdcall work(void *unused) {
     BOOL ok = FALSE;
     DWORD error = ERROR_SUCCESS;
     if (job.action == SCAN) {
-        ok = discover(&pending, job.all);
+        ok = discover(&pending, job.scope);
         if (!ok)
             error = GetLastError();
     } else {
@@ -464,7 +465,7 @@ static unsigned __stdcall work(void *unused) {
         if (gate)
             CloseHandle(gate);
     }
-    computedOK = snapshot_cache(job.all, &pendingStats);
+    computedOK = snapshot_cache(job.scope, &pendingStats);
     if (SUCCEEDED(hr))
         CoUninitialize();
     PostMessageW(mainwin, WM_DONE, ok, error);
@@ -506,7 +507,7 @@ static void begin_action(Action a) {
         return;
     Job next = {0};
     next.action = a;
-    next.all = all;
+    next.scope = scope;
     next.keep = keep;
     next.wsl = wsl;
     next.minutes = minutes;
@@ -911,7 +912,7 @@ static void act_menu(int id, const Action *ids, int count) {
     for (int i = 0; i < count; i++) {
         BOOL enabled = !needs_client(ids[i]) || selected >= 0;
         if (ids[i] == FOXO &&
-            (!MAINLAND || !all || selected < 0 || wcscmp(installed.items[selected].key, L"JP")))
+            (selected < 0 || wcscmp(installed.items[selected].key, L"JP")))
             continue;
         AppendMenuW(m, MF_STRING | (enabled ? 0 : MF_GRAYED), i + 1, tr(actionKey[ids[i]]));
     }
@@ -921,11 +922,10 @@ static void act_menu(int id, const Action *ids, int count) {
 }
 static void choose_client(void) {
     HMENU m = CreatePopupMenu();
-    if (MAINLAND) {
-        add_menu(m, 201, tr(L"scopeCN"), !all);
-        add_menu(m, 202, tr(L"scopeAll"), all);
-        AppendMenuW(m, MF_SEPARATOR, 0, NULL);
-    }
+    add_menu(m, 201, tr(L"scopeCN"), scope == SCOPE_CN);
+    add_menu(m, 202, tr(L"scopeAll"), scope == SCOPE_ALL);
+    add_menu(m, 203, tr(L"scopeINT"), scope == SCOPE_INTERNATIONAL);
+    AppendMenuW(m, MF_SEPARATOR, 0, NULL);
     for (int i = 0; i < installed.count; i++) {
         wchar_t s[1200];
         StringCchPrintfW(s, COUNT(s), L"%s   ·   %s", installed.items[i].key, installed.items[i].root);
@@ -934,7 +934,7 @@ static void choose_client(void) {
     AppendMenuW(m, MF_SEPARATOR, 0, NULL);
     const wchar_t *keys[] = {L"CN", L"JP", L"TW", L"KR"};
     for (int i = 0; i < 4; i++)
-        if (i ? (!MAINLAND || all) : MAINLAND) {
+        if (includes_client(scope, keys[i])) {
             wchar_t s[128];
             StringCchPrintfW(s, 128, L"%s    %s", tr(L"choose"), keys[i]);
             add_menu(m, 210 + i, s, FALSE);
@@ -958,8 +958,9 @@ static void choose_client(void) {
         if (i == installed.count)
             installed.count++;
         selected = i;
-    } else if (pick == 201 || pick == 202) {
-        all = pick == 202;
+    } else if (pick >= 201 && pick <= 203) {
+        scope = pick == 201 ? SCOPE_CN : pick == 203 ? SCOPE_INTERNATIONAL : SCOPE_ALL;
+        captions();
         selected = -1;
         begin_action(SCAN);
     } else if (pick)
@@ -991,8 +992,7 @@ static void command(int id) {
         HMENU lang = CreatePopupMenu();
         const wchar_t *ls[] = {L"English", L"日本語", L"繁體中文", L"简体中文"};
         for (int i = 0; i < 4; i++)
-            if (MAINLAND ? (i == 0 || i == 3) : i != 3)
-                add_menu(lang, 10 + i, ls[i], language == i);
+            add_menu(lang, 10 + i, ls[i], language == i);
         AppendMenuW(m, MF_POPUP, (UINT_PTR)lang, tr(L"language"));
         HMENU times = CreatePopupMenu();
         int vals[] = {1, 5, 15, 30, 60, 120, 240};
@@ -1098,7 +1098,7 @@ static void command(int id) {
         Path *paths = calloc(64, sizeof(Path));
         if (!paths)
             break;
-        size_t n = cache_folders(all, paths, 64);
+        size_t n = cache_folders(scope, paths, 64);
         HMENU m = CreatePopupMenu();
         for (size_t i = 0; i < n; i++)
             add_menu(m, (int)i + 1, paths[i], FALSE);
@@ -1314,9 +1314,7 @@ static LRESULT CALLBACK proc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_VERSION:
         updating = FALSE;
         if (wp && prompt(tr(L"update"), tr(L"new"), tr(L"viewRelease"), NULL, NULL, NULL, FALSE)) {
-            const wchar_t *url = MAINLAND
-                ? L"https://github.com/ExpGiftia/azur-promilia-optimizer-cn/releases/latest"
-                : L"https://github.com/ExpGiftia/azur-promilia-optimizer/releases/latest";
+            const wchar_t *url = L"https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest";
             if ((INT_PTR)ShellExecuteW(wnd, L"open", url, NULL, NULL, SW_SHOWNORMAL) <= 32)
                 show_error(tr(L"browserError"), L"GitHub", url, NULL, FALSE);
         }
@@ -1339,6 +1337,16 @@ static LRESULT CALLBACK proc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp) {
 int WINAPI wWinMain(HINSTANCE h, HINSTANCE previous, PWSTR cmd, int show) {
     (void)previous;
     (void)cmd;
+    if (language < 0) {
+        LANGID id = GetUserDefaultUILanguage();
+        language = 0;
+        if (PRIMARYLANGID(id) == LANG_JAPANESE) language = 1;
+        if (PRIMARYLANGID(id) == LANG_CHINESE) {
+            WORD region = SUBLANGID(id);
+            language = (region == SUBLANG_CHINESE_TRADITIONAL || region == SUBLANG_CHINESE_HONGKONG ||
+                        region == SUBLANG_CHINESE_MACAU) ? 2 : 3;
+        }
+    }
     SetDllDirectoryW(L"");
     GetModuleFileNameW(NULL, self, CAP);
     StringCchCopyW(appdir, CAP, self);

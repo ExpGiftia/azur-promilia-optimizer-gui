@@ -25,7 +25,12 @@ static BOOL activate(const GUID *id) {
 }
 static BOOL elevated(const wchar_t *args);
 static BOOL power_state_path(Path state) {
-    return pathjoin(state, appdir, MAINLAND ? L"状态-电源方案.txt" : L"power-scheme-state.txt");
+    if (!pathjoin(state, appdir, L"power-scheme-state.txt")) return FALSE;
+    if (file(state)) return TRUE;
+    Path legacy;
+    if (pathjoin(legacy, appdir, L"状态-电源方案.txt") && file(legacy))
+        return SUCCEEDED(StringCchCopyW(state, CAP, legacy));
+    return TRUE;
 }
 static __declspec(thread) GUID createdPlan;
 static BOOL enable_performance(void) {
@@ -238,15 +243,17 @@ static BOOL run_settings(const Job *j, BeforeSystem *before) {
     if (j->action == SETUP || j->action == REMOVE_SETUP) {
         if (j->action == SETUP && !dvr())
             return FALSE;
-        return elevated(j->action == REMOVE_SETUP
-                            ? (j->all ? L"--remove-exclusions-all" : L"--remove-exclusions")
-                            : (j->all ? L"--add-exclusions-all" : L"--add-exclusions"));
+        wchar_t args[64];
+        StringCchPrintfW(args, COUNT(args), L"%s %s",
+                         j->action == REMOVE_SETUP ? L"--remove-exclusions" : L"--add-exclusions",
+                         scope_arg(j->scope));
+        return elevated(args);
     }
     if (j->action == RESTORE_POWER || j->action == RESTORE_ALL) {
         Clients *v = calloc(1, sizeof(*v));
         if (!v)
             return FALSE;
-        discover(v, TRUE);
+        discover(v, SCOPE_ALL);
         BOOL ok = TRUE;
         for (int i = 0; i < v->count; i++)
             if (!remember_priority(before, &v->items[i], NORMAL_PRIORITY_CLASS)) {
@@ -261,7 +268,7 @@ static BOOL run_settings(const Job *j, BeforeSystem *before) {
     if ((start || j->action == OPTIMIZE) && (!file(c.exe) || (c.launcher[0] && !file(c.launcher))))
         return failure(tr(L"none"), ERROR_FILE_NOT_FOUND);
     Path root, pyw;
-    if (j->action == FOXO && (!MAINLAND || wcscmp(c.key, L"JP") || !foxo(root, pyw)))
+    if (j->action == FOXO && (wcscmp(c.key, L"JP") || !foxo(root, pyw)))
         return FALSE;
     if (j->action == POWER_ONLY)
         return power_plan(FALSE);
@@ -392,14 +399,15 @@ BOOL system_action(const Job *j) {
 int worker_entry(int argc, wchar_t **v) {
     if (argc == 2 && !wcscmp(v[1], L"--power"))
         return enable_performance() ? 0 : ERROR_ACCESS_DENIED;
-    if (argc == 2 && (!wcscmp(v[1], L"--add-exclusions") || !wcscmp(v[1], L"--remove-exclusions") ||
-                      !wcscmp(v[1], L"--add-exclusions-all") || !wcscmp(v[1], L"--remove-exclusions-all")))
-        return setup_defender(wcsstr(v[1], L"remove") != NULL, wcsstr(v[1], L"-all") != NULL) ? 0
-                                                                                              : GetLastError();
+    if (argc == 3 && (!wcscmp(v[1], L"--add-exclusions") || !wcscmp(v[1], L"--remove-exclusions"))) {
+        ServerScope scope;
+        if (!parse_scope(v[2], &scope)) return ERROR_INVALID_PARAMETER;
+        return setup_defender(!wcscmp(v[1], L"--remove-exclusions"), scope) ? 0 : GetLastError();
+    }
     if (argc == 4 && !wcscmp(v[1], L"--heal")) {
         Job j = {0};
         j.action = HEAL;
-        j.all = !wcscmp(v[2], L"all");
+        if (!parse_scope(v[2], &j.scope)) return ERROR_INVALID_PARAMETER;
         if (FAILED(StringCchCopyW(j.dest, CAP, v[3])))
             return 1;
         HANDLE gate = CreateMutexW(NULL, FALSE, L"Local\\ExpGiftia.Optimizer.Native.Operation");
@@ -422,10 +430,9 @@ int worker_entry(int argc, wchar_t **v) {
         Clients *known = calloc(1, sizeof(*known));
         if (!known)
             return 1;
-        discover(known, TRUE);
+        discover(known, SCOPE_ALL);
         if (argc == 8 && known->count < COUNT(known->items) &&
-            ((!wcscmp(v[6], L"CN") && MAINLAND) || !wcscmp(v[6], L"JP") || !wcscmp(v[6], L"KR") ||
-             !wcscmp(v[6], L"TW"))) {
+            includes_client(SCOPE_ALL, v[6])) {
             Client manual;
             Path canonical;
             DWORD len = GetFullPathNameW(v[7], CAP, canonical, NULL);
@@ -467,6 +474,6 @@ void describe_power(void) {
     say(L"Power · %s", id);
     LocalFree(plan);
     Path state;
-    pathjoin(state, appdir, MAINLAND ? L"状态-电源方案.txt" : L"power-scheme-state.txt");
+    if (!power_state_path(state)) return;
     say(L"%s · %s", tr(L"restorePower"), file(state) ? state : L"Balanced");
 }

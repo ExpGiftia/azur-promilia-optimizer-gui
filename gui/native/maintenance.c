@@ -49,7 +49,7 @@ static BOOL task(const Job *j, const wchar_t *name, BSTR *removed, BSTR restoreX
         BSTR user = SysAllocString(sid ? sid : account), delay = SysAllocString(L"PT20S"),
              exe = SysAllocString(self);
         wchar_t arg[1400];
-        StringCchPrintfW(arg, COUNT(arg), L"--heal %s \"%s\"", j->all ? L"all" : L"local", j->dest);
+        StringCchPrintfW(arg, COUNT(arg), L"--heal %s \"%s\"", scope_arg(j->scope), j->dest);
         BSTR args = SysAllocString(arg);
         hr = ITaskService_NewTask(service, 0, &def);
         if (SUCCEEDED(hr))
@@ -134,7 +134,7 @@ static BOOL task(const Job *j, const wchar_t *name, BSTR *removed, BSTR restoreX
     SysFreeString(id);
     return SUCCEEDED(hr) || failure(name, hr);
 }
-BOOL schedule_action(const Job *j) { return task(j, tasknames[MAINLAND ? 1 : 2], NULL, NULL); }
+BOOL schedule_action(const Job *j) { return task(j, tasknames[j->scope == SCOPE_INTERNATIONAL ? 2 : 1], NULL, NULL); }
 static BOOL remove_tasks_then(const Job *after) {
     Job j = {0};
     j.action = UNINSTALL;
@@ -292,7 +292,7 @@ static HRESULT owned_exclusion(HKEY ledger, DWORD bit, BOOL remove, const wchar_
         change(ctx, path, TRUE);
     return HRESULT_FROM_WIN32(e);
 }
-static HRESULT apply_exclusions(IWbemServices *svc, BOOL remove, Path *dirs, LONG n) {
+static HRESULT apply_exclusions(IWbemServices *svc, BOOL remove, Path *dirs, LONG n, DWORD bit) {
     HANDLE lock = CreateMutexW(NULL, FALSE, L"Global\\ExpGiftia.Optimizer.DefenderOwnership");
     if (!lock)
         return HRESULT_FROM_WIN32(GetLastError());
@@ -308,7 +308,6 @@ static HRESULT apply_exclusions(IWbemServices *svc, BOOL remove, Path *dirs, LON
     LONG e = remove ? RegOpenKeyExW(HKEY_LOCAL_MACHINE, key, 0, access, &ledger)
                     : RegCreateKeyExW(HKEY_LOCAL_MACHINE, key, 0, NULL, 0, access, NULL, &ledger, NULL);
     HRESULT hr = (remove && e == ERROR_FILE_NOT_FOUND) ? S_OK : HRESULT_FROM_WIN32(e);
-    DWORD bit = MAINLAND ? 1 : 2;
     if (ledger && remove) {
         DWORD count = 0;
         hr = HRESULT_FROM_WIN32(
@@ -331,7 +330,7 @@ static HRESULT apply_exclusions(IWbemServices *svc, BOOL remove, Path *dirs, LON
     return hr;
 }
 
-BOOL setup_defender(BOOL remove, BOOL all) {
+BOOL setup_defender(BOOL remove, ServerScope scope) {
     Clients *v = calloc(1, sizeof(*v));
     Path *dirs = calloc(160, sizeof(Path));
     if (!v || !dirs) {
@@ -339,7 +338,7 @@ BOOL setup_defender(BOOL remove, BOOL all) {
         free(dirs);
         return FALSE;
     }
-    discover(v, all);
+    discover(v, scope);
     LONG n = 0;
     for (int i = 0; i < v->count; i++) {
         Path p;
@@ -357,7 +356,7 @@ BOOL setup_defender(BOOL remove, BOOL all) {
     const wchar_t *cache[] = {L"manjuu\\AzurPromilia\\ShaderProgramCodeCache",
                               L"manju\\AzurPromilia\\ShaderProgramCodeCache",
                               L"YostarJP\\AzurPromiliaJP\\ShaderProgramCodeCache"};
-    for (int i = 0; i < (MAINLAND && !all ? 2 : 3); i++) {
+    for (int i = 0; i < (scope == SCOPE_CN ? 2 : 3); i++) {
         Path p;
         pathjoin(p, temp, cache[i]);
         add_path(dirs, &n, p);
@@ -378,7 +377,7 @@ BOOL setup_defender(BOOL remove, BOOL all) {
         hr = CoSetProxyBlanket((IUnknown *)svc, RPC_C_AUTHN_WINNT, RPC_C_AUTHZ_NONE, NULL,
                                RPC_C_AUTHN_LEVEL_PKT_PRIVACY, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE);
     if (SUCCEEDED(hr))
-        hr = apply_exclusions(svc, remove, dirs, n);
+        hr = apply_exclusions(svc, remove, dirs, n, scope == SCOPE_INTERNATIONAL ? 2 : 1);
     free(dirs);
     RELEASE(svc);
     RELEASE(loc);
@@ -403,7 +402,7 @@ BOOL execute_job(const Job *j) {
             Clients *v = calloc(1, sizeof(*v));
             if (!v)
                 return FALSE;
-            discover(v, j->all);
+            discover(v, j->scope);
             for (int i = 0; i < v->count; i++) {
                 Client *c = &v->items[i];
                 say(L"%s   %s   PID %lu", c->key, c->exe, process_id(c->exe));
@@ -412,7 +411,7 @@ BOOL execute_job(const Job *j) {
             }
             free(v);
         } else {
-            readOnly.all = TRUE;
+            readOnly.scope = SCOPE_ALL;
             for (int i = 0; i < COUNT(tasknames); i++)
                 if (!task(&readOnly, tasknames[i], NULL, NULL))
                     return FALSE;

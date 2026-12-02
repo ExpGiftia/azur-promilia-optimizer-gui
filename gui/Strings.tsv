@@ -1,6 +1,4 @@
-title	Azur Promilia Optimizer	アズールプロミリア 最適化ツール	藍色星原：旅謠 效能最佳化工具	蓝色星原：旅谣 性能优化器
-editionCN	Mainland China edition	中国本土版	中國大陸版	国服版
-editionINT	International edition	海外版	國際版	国际版
+title	Azur Promilia Optimizer GUI	アズールプロミリア 最適化ツール	藍色星原：旅謠 效能最佳化工具	蓝色星原优化器-GUI
 theme	Theme	テーマ	佈景主題	主题
 system	Windows theme	システム設定に従う	跟隨系統	跟随系统
 dark	Dark	ダーク	深色	深色
@@ -60,3 +58,5 @@ restoreHint	Restoring the cache location removes logon repair tasks. Existing fi
 cacheHint	The cleanup covers the cache paths managed by this mode. Close the game and launcher before changing cache files.	このモードが管理するキャッシュが対象です。変更前にゲームとランチャーを終了してください。	清理範圍包含此模式管理的快取。變更檔案前請先關閉遊戲與啟動器。	清理范围包含当前模式管理的缓存。更改文件前请退出游戏和启动器。
 cnTools	Standalone maintenance tools use the CN tool set.	個別のメンテナンスには中国本土版のツールを使用します。	獨立維護功能使用陸服工具。	独立维护功能使用国服工具。
 csvHint	The script writes a CSV. See details for the output path.	CSV を出力します。保存先は実行結果の詳細でご確認ください。	工具會輸出 CSV，儲存位置可在執行明細中查看。	工具会输出 CSV，保存路径可在详情中查看。
+scopeINT	International servers only	海外サーバーのみ	僅限國際服	仅国际服
+noStable	No stable release has been published yet.	正式版はまだ公開されていません。	目前尚未發布正式版。	目前尚未发布正式版。

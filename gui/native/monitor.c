@@ -92,7 +92,7 @@ unsigned __stdcall update_worker(void *manual) {
                                 NULL, 0),
               conn = NULL, req = NULL;
     char buf[24000] = {0};
-    DWORD used = 0, count;
+    DWORD used = 0, count, status = 0, statusBytes = sizeof(status);
     int major = -1, minor = -1, patch = -1;
     if (ses) {
         WinHttpSetTimeouts(ses, 4000, 4000, 4000, 5000);
@@ -100,11 +100,11 @@ unsigned __stdcall update_worker(void *manual) {
     }
     if (conn)
         req = WinHttpOpenRequest(conn, L"GET",
-                                 MAINLAND ? L"/repos/ExpGiftia/azur-promilia-optimizer-cn/releases/latest"
-                                          : L"/repos/ExpGiftia/azur-promilia-optimizer/releases/latest",
+                                 L"/repos/ExpGiftia/azur-promilia-optimizer-gui/releases/latest",
                                  NULL, NULL, NULL, WINHTTP_FLAG_SECURE);
     if (req && WinHttpSendRequest(req, NULL, 0, NULL, 0, 0, 0) && WinHttpReceiveResponse(req, NULL)) {
-        while (used < sizeof(buf) - 1 &&
+        WinHttpQueryHeaders(req, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, NULL, &status, &statusBytes, NULL);
+        while (status == 200 && used < sizeof(buf) - 1 &&
                WinHttpReadData(req, buf + used, (DWORD)sizeof(buf) - 1 - used, &count) && count)
             used += count;
         char *p = strstr(buf, "\"tag_name\"");
@@ -125,7 +125,7 @@ unsigned __stdcall update_worker(void *manual) {
         PostMessageW(mainwin, WM_VERSION, newer, 0);
     } else {
         if (manual)
-            say(L"%s · GitHub", tr(L"failed"));
+            say(L"%s · GitHub", tr(status == 404 ? L"noStable" : L"failed"));
         PostMessageW(mainwin, WM_VERSION, 0, 0);
     }
     return 0;

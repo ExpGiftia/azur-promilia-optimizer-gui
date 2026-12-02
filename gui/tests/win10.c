@@ -42,12 +42,13 @@ static BOOL elevation(SHELLEXECUTEINFOW *p) {
     p->hProcess = pi.hProcess;
     return TRUE;
 }
-static BOOL fixture_discover(Clients *clients, BOOL all) {
+static BOOL fixture_discover(Clients *clients, ServerScope scope) {
     clients->items[0] = fixture;
     clients->count = hideFixture ? 0 : 1;
     return TRUE;
 }
-static BOOL fixture_busy(void) { return FALSE; }
+/* clients.c is linked with its system-wide game_busy renamed for this fixture. */
+BOOL game_busy(void) { return process_id(fixture.exe) != 0; }
 #define discover fixture_discover
 #define PowerGetActiveScheme get_plan
 #define PowerSetActiveScheme set_plan
@@ -142,7 +143,7 @@ static int check_ownership(void) {
 }
 static int exercise(const wchar_t *root) {
     Job j = {0};
-    j.all = TRUE;
+    j.scope = SCOPE_ALL;
     j.wait = 4;
     j.priority = ABOVE_NORMAL_PRIORITY_CLASS;
     Path tmp, marker, cache, shader, another, extra, state;
@@ -166,6 +167,16 @@ static int exercise(const wchar_t *root) {
         tasknames[i] = taskIds[i];
     }
     TEST(!check_ownership());
+    ServerScope parsed;
+    TEST(!parse_scope(L"unknown", &parsed));
+    for (int i = SCOPE_ALL; i <= SCOPE_INTERNATIONAL; ++i) {
+        TEST(parse_scope(scope_arg((ServerScope)i), &parsed) && parsed == (ServerScope)i);
+        TEST(includes_client(parsed, L"CN") == (i != SCOPE_INTERNATIONAL));
+        TEST(includes_client(parsed, L"JP") == (i != SCOPE_CN));
+        TEST(includes_client(parsed, L"TW") == (i != SCOPE_CN));
+        TEST(includes_client(parsed, L"KR") == (i != SCOPE_CN));
+        TEST(!includes_client(parsed, L"unknown"));
+    }
     plan = balanced;
     TEST(create_client(root, L"CN", FALSE));
     j.client = fixture;
@@ -245,7 +256,7 @@ static int exercise(const wchar_t *root) {
     TEST(worker_entry(COUNT(manual), manual) != 0);
     hideFixture = FALSE;
     wprintf(L"PASS manual client selection and mismatched executable refusal\n");
-    if (MAINLAND) {
+    {
         Path fox, bin, entry, exe, src, pythonw;
         pathjoin(fox, root, L"Foxo");
         pathjoin(bin, fox, L".venv312\\Scripts");
@@ -281,7 +292,7 @@ static int exercise(const wchar_t *root) {
         j.action = RESTORE_ALL;
         BOOL failed = !execute_job(&j);
         wchar_t query[220];
-        StringCchPrintfW(query, COUNT(query), L"/query /tn \"%s\"", tasknames[MAINLAND ? 1 : 2]);
+        StringCchPrintfW(query, COUNT(query), L"/query /tn \"%s\"", tasknames[1]);
         BOOL taskBack = run_system(L"schtasks.exe", query, NULL);
         Path link;
         pathjoin(link, tmp, L"manjuu\\AzurPromilia");
