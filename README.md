@@ -1,6 +1,6 @@
 # 蓝色星原优化器-GUI
 
-适用于 Windows 10 / 11 x64。下载 `Optimizer.exe` 到有写入权限的文件夹并双击运行。首次启动会根据 Windows 显示语言选择简体中文、繁體中文、日本語或 English，可在「设置」中切换。[下载 Optimizer.exe](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/raw/refs/heads/main/bin/Optimizer.exe)
+适用于 Windows 10 / 11 x64。下载 `Optimizer.exe` 到有写入权限的文件夹并双击运行，也可以下载 ZIP 或 7z 后解压使用。首次启动会根据 Windows 显示语言选择简体中文、繁體中文、日本語或 English，可在「设置」中切换。[下载 Optimizer.exe](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest/download/Optimizer.exe) · [正式版与压缩包](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
 
 点击客户端卡片可在「全服」「仅国服」「仅国际服」之间切换。支持国服、日服、台服和韩服。日服启动游戏后保留官方启动器。台服与国服可能共用缓存路径，清理前可先查看预览。
 
