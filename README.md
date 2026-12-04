@@ -12,20 +12,20 @@
 
 </div>
 
-[v2.2.1](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/tree/v2.2.1) · 关闭兼容模式后，仍由官方启动器启动游戏。优化器会保留启动器，且不会向游戏传入参数。 [本版变化](RELEASE-NOTES.md)
+[v2.2.2](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.2.2) · 可以在「设置」中切换官方启动器和游戏直启两种方式。 [本版变化](RELEASE-NOTES.md)
 
 
 ## 快速开始
 
 适用于 Windows 10 / 11 x64。下载 ZIP，完整解压到可写入的目录后打开 Optimizer.exe。首次启动按 Windows 显示语言选择界面语言，也可以在「设置」中切换。
 
-ZIP 内含程序、公开证书、SHA-256 校验清单及其签名。 [v2.2.1 程序](bin/Optimizer.exe) · [已发布的 ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
+ZIP 内含程序、公开证书、SHA-256 校验清单及其签名。 [v2.2.2 程序](bin/Optimizer.exe) · [已发布的 ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
 
 点击客户端卡片，可选「全服」「仅国服」或「仅国际服」，也可手动指定安装目录。台服与国服可能共用缓存目录，清理前请先查看预览。
 
 ## 游戏启动与屏幕翻译
 
-默认开启「兼容模式（使用官方启动器）」。关闭后，优化器不带参数打开官方启动器并保留它。两种模式都由启动器启动游戏。兼容模式下，国服、台服和韩服可分别切换「保留启动器」，本次运行期间会记住各区服的选择。日服固定保留启动器，开关显示为开启且锁定，避免游戏随启动器退出。
+默认开启兼容模式，点击「优化并启动游戏」会打开官方启动器。关闭后，优化器会将 `-start=azurpromilia_launcher` 传给所选区服的游戏主程序，直接启动游戏。 直启时「保留启动器」开关不可用。需要更新、登录或直启失败时，请重新开启兼容模式。 兼容模式下，国服、台服和韩服可分别切换「保留启动器」，本次运行期间会记住各区服的选择。日服固定保留启动器，开关显示为开启且锁定，避免游戏随启动器退出。
 
 关闭兼容模式时会显示确认提示。等待 15 秒后可以确认或取消。
 

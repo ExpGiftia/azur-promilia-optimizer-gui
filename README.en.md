@@ -12,20 +12,20 @@ Adjust launch settings, manage the shader cache, and record CPU, memory, and GPU
 
 </div>
 
-[v2.2.1](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/tree/v2.2.1) · The official launcher starts the game even when compatibility mode is off. The optimizer leaves the launcher open and passes no arguments to the game. [What changed](RELEASE-NOTES.en.md)
+[v2.2.2](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.2.2) · Choose between the official launcher and direct game launch in Options. [What changed](RELEASE-NOTES.en.md)
 
 
 ## Quick start
 
 Works on 64-bit Windows 10 and 11. Extract the entire ZIP to a writable folder and run `Optimizer.exe`. The app starts in your Windows display language when supported. Change it in Settings.
 
-The ZIP includes the application, the public certificate, the SHA-256 checksum manifest and its signature. [v2.2.1 executable](bin/Optimizer.exe) · [Published ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
+The ZIP includes the application, the public certificate, the SHA-256 checksum manifest and its signature. [v2.2.2 executable](bin/Optimizer.exe) · [Published ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
 
 Click the client card to choose All servers, CN only, or International servers only. You can also select an installation folder. CN and TW may share cache paths. Preview the cache before clearing it.
 
 ## Launching the game and translating the screen
 
-Compatibility mode (official launcher) is on by default. With compatibility mode off, the optimizer opens the official launcher without arguments and leaves it running. The launcher starts the game in both modes. In compatibility mode, CN, TW, and KR each have a Keep launcher open setting for the current session. The switch is locked on for JP to prevent the game from closing with the launcher.
+Compatibility mode is on by default and opens the official launcher. Turn it off to start the selected game executable directly with `-start=azurpromilia_launcher`. Keep launcher open is unavailable during direct launch. Turn compatibility mode back on if you need to update or sign in through the launcher, or if direct launch fails. In compatibility mode, CN, TW, and KR each have a Keep launcher open setting for the current session. The switch is locked on for JP to prevent the game from closing with the launcher.
 
 When turning off compatibility mode, wait 15 seconds in the confirmation dialog, then confirm or cancel.
 

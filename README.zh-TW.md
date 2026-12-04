@@ -12,20 +12,20 @@
 
 </div>
 
-[v2.2.1](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/tree/v2.2.1) · 關閉相容模式後，遊戲仍由官方啟動器啟動。最佳化工具會保留啟動器，也不會將參數傳給遊戲。 [本版變更](RELEASE-NOTES.zh-TW.md)
+[v2.2.2](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.2.2) · 可在「設定」中切換透過官方啟動器開啟遊戲或直接啟動遊戲。 [本版變更](RELEASE-NOTES.zh-TW.md)
 
 
 ## 開始使用
 
 適用於 64 位元 Windows 10／11。下載 ZIP，將整個壓縮檔解壓縮到可寫入的資料夾，再開啟 Optimizer.exe。首次啟動時會依 Windows 顯示語言設定介面，也可以在「設定」中切換。
 
-ZIP 內含程式、公開憑證、SHA-256 校驗清單及其簽章。 [v2.2.1 執行檔](bin/Optimizer.exe) · [已發布的 ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
+ZIP 內含程式、公開憑證、SHA-256 校驗清單及其簽章。 [v2.2.2 執行檔](bin/Optimizer.exe) · [已發布的 ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
 
 按一下用戶端卡片，可選擇「所有伺服器」「僅限陸服」或「僅限國際服」，也能手動指定安裝資料夾。台服與陸服可能共用快取位置，清理前請先預覽。
 
 ## 啟動遊戲和螢幕翻譯
 
-預設會開啟「相容模式（使用官方啟動器）」。關閉後，最佳化工具會以無參數方式開啟官方啟動器，並讓它保持執行。兩種模式都由啟動器啟動遊戲。相容模式下，陸服、台服與韓服可個別切換「保留啟動器」，設定會保留到這次程式關閉為止。日服固定保留啟動器，開關會維持開啟且鎖定，避免遊戲一併結束。
+相容模式預設為開啟。點選「最佳化並啟動遊戲」會開啟官方啟動器。關閉相容模式後，最佳化工具會將 `-start=azurpromilia_launcher` 傳給所選伺服器的遊戲主程式，直接啟動遊戲。 直接啟動時無法操作「保留啟動器」開關。如果需要更新、登入，或無法直接啟動遊戲，請重新開啟相容模式。 相容模式下，陸服、台服與韓服可個別切換「保留啟動器」，設定會保留到這次程式關閉為止。日服固定保留啟動器，開關會維持開啟且鎖定，避免遊戲一併結束。
 
 關閉相容模式時會顯示確認視窗。等待 15 秒後，即可確認或取消。
 

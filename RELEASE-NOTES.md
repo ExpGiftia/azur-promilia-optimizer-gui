@@ -1,17 +1,16 @@
-## 本版变化 · v2.2.1
+## 本版变化 · v2.2.2
 
 [简体中文](RELEASE-NOTES.md) · [English](RELEASE-NOTES.en.md) · [日本語](RELEASE-NOTES.ja.md) · [繁體中文](RELEASE-NOTES.zh-TW.md)
 
-- 关闭兼容模式时，优化器会不带参数打开官方启动器。
-- 找不到官方启动器时会提示检查安装目录。游戏已在运行时，再次点击启动不会打开第二个游戏进程。
-- Windows 资源管理器和优化器主窗口现在显示同一个项目图标。
-- 修复了「屏幕翻译」安装向导中的旧下载链接，并更新了便携版词库的说明。
+- 默认开启兼容模式，点击「优化并启动游戏」会打开官方启动器。关闭后，优化器会将 `-start=azurpromilia_launcher` 传给所选区服的游戏主程序，直接启动游戏。
+- 直启时「保留启动器」开关不可用。需要更新、登录或直启失败时，请重新开启兼容模式。
+- 游戏已运行时，切换模式不会重启游戏。退出游戏后，下次启动使用新设置。
 
 ## 快速开始
 
 适用于 Windows 10 / 11 x64。下载 ZIP，完整解压到可写入的目录后打开 Optimizer.exe。首次启动按 Windows 显示语言选择界面语言，也可以在「设置」中切换。
 
-ZIP 内含程序、公开证书、SHA-256 校验清单及其签名。 [v2.2.1 程序](bin/Optimizer.exe) · [已发布的 ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
+ZIP 内含程序、公开证书、SHA-256 校验清单及其签名。 [v2.2.2 程序](bin/Optimizer.exe) · [已发布的 ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
 
 ## 签名说明
 
