@@ -1,6 +1,14 @@
+<div align="center">
+
 # 蓝色星原优化器-GUI
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
+在 Windows 上调整游戏启动设置、管理着色器缓存，并记录 CPU、内存和显卡占用，排查游戏卡顿。
+
+<a href="https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest">下载</a> · <a href="#快速开始">快速开始</a>
+
+<a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-TW.md">繁體中文</a>
+
+</div>
 
 [下载正式版 · v2.0.0](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.0.0) · [更新说明](RELEASE-NOTES.md)
 

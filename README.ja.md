@@ -1,12 +1,20 @@
+<div align="center">
+
 # アズールプロミリア 最適化ツール GUI
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
+Windows でゲームの起動設定を調整し、シェーダーキャッシュを管理できます。カクつきが気になるときは、CPU、メモリ、GPU の使用状況を記録して原因を調べられます。
+
+<a href="https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest">ダウンロード</a> · <a href="#使い方">使い方</a>
+
+<a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-TW.md">繁體中文</a>
+
+</div>
 
 [正式版をダウンロード · v2.0.0](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.0.0) · [リリースノート](RELEASE-NOTES.ja.md)
 
 ## 使い方
 
-64 ビット版の Windows 10／11 に対応しています。ZIP ファイルをダウンロードし、中身をすべて書き込み可能なフォルダーに展開してから、`Optimizer.exe` を起動してください。初回は Windows の表示言語に合わせて起動します。言語は「設定」で切り替えられます。
+64 ビット版の Windows 10／11 に対応しています。ZIP ファイルをダウンロードし、すべてのファイルを書き込み可能なフォルダーに展開してから、`Optimizer.exe` を起動してください。初回起動時の表示言語は、Windows の表示言語に合わせて設定されます。言語は「設定」で切り替えられます。
 
 ZIP ファイルには、実行ファイル、公開証明書、SHA-256 チェックサムの一覧とその署名が含まれています。 [AzurPromilia-Optimizer-GUI-v2.0.0-win-x64.zip](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/download/v2.0.0/AzurPromilia-Optimizer-GUI-v2.0.0-win-x64.zip)
 
@@ -18,7 +26,7 @@ ZIP ファイルには、実行ファイル、公開証明書、SHA-256 チェ�
 
 互換モードを無効にしようとすると、確認画面が表示されます。TapTap や WeGame などをご利用の場合は、各サービスの公式ランチャーから起動してください。15 秒後に、直接起動に切り替えるか、変更をキャンセルするかを選択できます。
 
-「画面翻訳」から Foxo v0.2.0 を起動できます。Foxo を展開したら、ツールで Foxo.exe が入っているフォルダーを選んでください。日本語から簡体字中国語への用語集は、Foxo のリリースページに従って導入できます。オンライン翻訳を利用する場合は、翻訳対象のテキストが翻訳サービスに送信されます。 [Foxo v0.2.0](https://github.com/ExpGiftia/Foxo/releases/tag/v0.2.0)
+「画面翻訳」から Foxo v0.2.0 を起動できます。Foxo を展開したら、本ツールで `Foxo.exe` を含むフォルダーを選択してください。日本語から簡体字中国語への用語集は、Foxo のリリースページに記載の手順に沿って導入できます。オンライン翻訳を利用する場合は、翻訳対象のテキストが翻訳サービスに送信されます。 [Foxo v0.2.0](https://github.com/ExpGiftia/Foxo/releases/tag/v0.2.0)
 
 ## パフォーマンスの記録と設定の復元
 
@@ -26,7 +34,7 @@ ZIP ファイルには、実行ファイル、公開証明書、SHA-256 チェ�
 
 ## 署名について
 
-自己署名証明書を使用しているため、Windows の既定の設定では発行元を信頼できないと表示される場合があります。ツールが Windows の信頼設定を変更することはありません。手動でインポートする場合は、先に証明書の SHA-256 を照合してください。 [証明書の確認手順](docs/SIGNING.ja.md)
+自己署名証明書を使用しているため、Windows の既定の設定では発行元を信頼できないと表示される場合があります。ツールが Windows の信頼設定を変更することはありません。手動でインポートする場合は、あらかじめ証明書の SHA-256 ハッシュ値を照合してください。 [証明書の確認手順](docs/SIGNING.ja.md)
 
 ## ソースからビルドする
 

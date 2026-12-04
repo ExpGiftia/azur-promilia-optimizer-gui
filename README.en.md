@@ -1,6 +1,14 @@
+<div align="center">
+
 # Azur Promilia Optimizer GUI
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
+Adjust launch settings, manage the shader cache, and record CPU, memory, and GPU usage to investigate stuttering on Windows.
+
+<a href="https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest">Download</a> · <a href="#quick-start">Quick start</a>
+
+<a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-TW.md">繁體中文</a>
+
+</div>
 
 [Download the stable release · v2.0.0](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.0.0) · [Release notes](RELEASE-NOTES.en.md)
 

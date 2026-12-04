@@ -1,6 +1,14 @@
+<div align="center">
+
 # 藍色星原最佳化工具 GUI
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
+在 Windows 上調整遊戲啟動設定、管理著色器快取，並記錄 CPU、記憶體與 GPU 使用量，協助排查遊戲卡頓。
+
+<a href="https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest">下載</a> · <a href="#開始使用">開始使用</a>
+
+<a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-TW.md">繁體中文</a>
+
+</div>
 
 [下載正式版 · v2.0.0](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.0.0) · [版本說明](RELEASE-NOTES.zh-TW.md)
 
