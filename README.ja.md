@@ -4,13 +4,14 @@
 
 Windows でゲームの起動設定を調整し、シェーダーキャッシュを管理できます。カクつきが気になるときは、CPU、メモリ、GPU の使用状況を記録して原因を調べられます。
 
-<a href="https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest">ダウンロード</a> · <a href="#使い方">使い方</a>
+<a href="https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest">ダウンロード</a> · <a href="#使い方">使い方</a> · <a href="./RELEASE-NOTES.ja.md">リリースノート</a>
 
-<a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-TW.md">繁體中文</a>
+<a href="./README.md" lang="zh-CN">简体中文</a> · <a href="./README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="./README.en.md" lang="en">English</a> · <strong>日本語</strong>
+
+<a href="./LICENSE-PolyForm-Noncommercial-1.0.0.md">コード · PolyForm Noncommercial 1.0.0</a> &nbsp;|&nbsp; <a href="./LICENSE">ドキュメント · CC BY-SA 4.0</a>
 
 </div>
 
-[正式版をダウンロード · v2.0.0](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.0.0) · [リリースノート](RELEASE-NOTES.ja.md)
 
 ## 使い方
 

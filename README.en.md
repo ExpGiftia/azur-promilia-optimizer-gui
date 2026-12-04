@@ -4,13 +4,14 @@
 
 Adjust launch settings, manage the shader cache, and record CPU, memory, and GPU usage to investigate stuttering on Windows.
 
-<a href="https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest">Download</a> · <a href="#quick-start">Quick start</a>
+<a href="https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest">Download</a> · <a href="#quick-start">Quick start</a> · <a href="./RELEASE-NOTES.en.md">Release notes</a>
 
-<a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-TW.md">繁體中文</a>
+<a href="./README.md" lang="zh-CN">简体中文</a> · <a href="./README.zh-TW.md" lang="zh-TW">繁體中文</a> · <strong>English</strong> · <a href="./README.ja.md" lang="ja">日本語</a>
+
+<a href="./LICENSE-PolyForm-Noncommercial-1.0.0.md">Code · PolyForm Noncommercial 1.0.0</a> &nbsp;|&nbsp; <a href="./LICENSE">Documentation · CC BY-SA 4.0</a>
 
 </div>
 
-[Download the stable release · v2.0.0](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.0.0) · [Release notes](RELEASE-NOTES.en.md)
 
 ## Quick start
 
