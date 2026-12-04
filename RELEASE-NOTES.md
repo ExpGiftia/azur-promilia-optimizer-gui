@@ -1,18 +1,17 @@
-## 本版变化
+## 本版变化 · v2.2.1
 
 [简体中文](RELEASE-NOTES.md) · [English](RELEASE-NOTES.en.md) · [日本語](RELEASE-NOTES.ja.md) · [繁體中文](RELEASE-NOTES.zh-TW.md)
 
-- 国服、日服、台服和韩服共用一个程序，界面支持简中、英文、日文和繁中。
-- GUI 默认使用官方启动器。日服的「保留启动器」固定开启，其他区服可分别切换。
-- 关闭兼容模式时会提示 TapTap、WeGame 等渠道服优先使用官方启动器。等待 15 秒后，可确认切换为直启或取消。
-- 可从主界面单独启动 Foxo。
-- 更新检查和问题反馈指向独立 GUI 仓库，界面使用内嵌思源黑体，GPU 渲染失败时自动切换到软件渲染。
+- 关闭兼容模式时，优化器会不带参数打开官方启动器。
+- 找不到官方启动器时会提示检查安装目录。游戏已在运行时，再次点击启动不会打开第二个游戏进程。
+- Windows 资源管理器和优化器主窗口现在显示同一个项目图标。
+- 修复了「屏幕翻译」安装向导中的旧下载链接，并更新了便携版词库的说明。
 
 ## 快速开始
 
 适用于 Windows 10 / 11 x64。下载 ZIP，完整解压到可写入的目录后打开 Optimizer.exe。首次启动按 Windows 显示语言选择界面语言，也可以在「设置」中切换。
 
-ZIP 内含程序、公开证书、SHA-256 校验清单及其签名。 [AzurPromilia-Optimizer-GUI-v2.0.0-win-x64.zip](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/download/v2.0.0/AzurPromilia-Optimizer-GUI-v2.0.0-win-x64.zip)
+ZIP 内含程序、公开证书、SHA-256 校验清单及其签名。 [v2.2.1 程序](bin/Optimizer.exe) · [已发布的 ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
 
 ## 签名说明
 

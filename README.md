@@ -12,22 +12,24 @@
 
 </div>
 
+[v2.2.1](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/tree/v2.2.1) · 关闭兼容模式后，仍由官方启动器启动游戏。优化器会保留启动器，且不会向游戏传入参数。 [本版变化](RELEASE-NOTES.md)
+
 
 ## 快速开始
 
 适用于 Windows 10 / 11 x64。下载 ZIP，完整解压到可写入的目录后打开 Optimizer.exe。首次启动按 Windows 显示语言选择界面语言，也可以在「设置」中切换。
 
-ZIP 内含程序、公开证书、SHA-256 校验清单及其签名。 [AzurPromilia-Optimizer-GUI-v2.0.0-win-x64.zip](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/download/v2.0.0/AzurPromilia-Optimizer-GUI-v2.0.0-win-x64.zip)
+ZIP 内含程序、公开证书、SHA-256 校验清单及其签名。 [v2.2.1 程序](bin/Optimizer.exe) · [已发布的 ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
 
 点击客户端卡片，可选「全服」「仅国服」或「仅国际服」，也可手动指定安装目录。台服与国服可能共用缓存目录，清理前请先查看预览。
 
 ## 游戏启动与屏幕翻译
 
-默认开启「兼容模式（使用官方启动器）」。在「设置」中手动关闭兼容模式后，工具才会附加直启参数启动游戏。兼容模式下，国服、台服和韩服可分别切换「保留启动器」，本次运行期间会记住各区服的选择。日服固定保留启动器，开关显示为开启且锁定，避免游戏随启动器退出。
+默认开启「兼容模式（使用官方启动器）」。关闭后，优化器不带参数打开官方启动器并保留它。两种模式都由启动器启动游戏。兼容模式下，国服、台服和韩服可分别切换「保留启动器」，本次运行期间会记住各区服的选择。日服固定保留启动器，开关显示为开启且锁定，避免游戏随启动器退出。
 
-关闭兼容模式时会提示 TapTap、WeGame 等渠道服优先使用官方启动器。等待 15 秒后，可确认切换为直启或取消。
+关闭兼容模式时会显示确认提示。等待 15 秒后可以确认或取消。
 
-在「屏幕翻译」中可单独打开 Foxo v0.2.0。下载并解压 Foxo 后，在工具里选择 Foxo.exe 所在的目录。日文到简体中文的词库可以按 Foxo 发布页的说明安装。联网翻译服务会收到需要翻译的文字。 [Foxo v0.2.0](https://github.com/ExpGiftia/Foxo/releases/tag/v0.2.0)
+点击「屏幕翻译」可单独打开 Foxo。下载并解压 Windows x64 便携版 ZIP，然后选择包含 `Foxo.exe` 的目录。便携版已包含日中词库。使用联网翻译时，待翻译的文字会发送给所选服务。 [下载 Foxo](https://github.com/ExpGiftia/Foxo/releases/latest)
 
 ## 性能监控与恢复
 

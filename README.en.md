@@ -12,22 +12,24 @@ Adjust launch settings, manage the shader cache, and record CPU, memory, and GPU
 
 </div>
 
+[v2.2.1](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/tree/v2.2.1) · The official launcher starts the game even when compatibility mode is off. The optimizer leaves the launcher open and passes no arguments to the game. [What changed](RELEASE-NOTES.en.md)
+
 
 ## Quick start
 
 Works on 64-bit Windows 10 and 11. Extract the entire ZIP to a writable folder and run `Optimizer.exe`. The app starts in your Windows display language when supported. Change it in Settings.
 
-The ZIP includes the application, the public certificate, the SHA-256 checksum manifest and its signature. [AzurPromilia-Optimizer-GUI-v2.0.0-win-x64.zip](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/download/v2.0.0/AzurPromilia-Optimizer-GUI-v2.0.0-win-x64.zip)
+The ZIP includes the application, the public certificate, the SHA-256 checksum manifest and its signature. [v2.2.1 executable](bin/Optimizer.exe) · [Published ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
 
 Click the client card to choose All servers, CN only, or International servers only. You can also select an installation folder. CN and TW may share cache paths. Preview the cache before clearing it.
 
 ## Launching the game and translating the screen
 
-Compatibility mode (official launcher) is on by default. To start the game directly with the launch argument, turn compatibility mode off in Settings. In compatibility mode, CN, TW, and KR each have a Keep launcher open setting for the current session. The switch is locked on for JP to prevent the game from closing with the launcher.
+Compatibility mode (official launcher) is on by default. With compatibility mode off, the optimizer opens the official launcher without arguments and leaves it running. The launcher starts the game in both modes. In compatibility mode, CN, TW, and KR each have a Keep launcher open setting for the current session. The switch is locked on for JP to prevent the game from closing with the launcher.
 
-Turning off compatibility mode shows a warning for players who launch through platforms such as TapTap or WeGame. After 15 seconds, you can confirm direct launch or cancel.
+When turning off compatibility mode, wait 15 seconds in the confirmation dialog, then confirm or cancel.
 
-Translate screen opens Foxo v0.2.0 separately. Extract the Foxo package and select the folder containing Foxo.exe. Follow the Foxo release instructions to install its Japanese-to-Simplified-Chinese glossary. Online translation providers receive the text they translate. [Foxo v0.2.0](https://github.com/ExpGiftia/Foxo/releases/tag/v0.2.0)
+Use **Translate screen** to open Foxo. Extract its Windows x64 portable ZIP and select the folder containing `Foxo.exe`. The portable package includes the Japanese–Simplified Chinese glossary. Online translation sends the text to the selected provider. [Download Foxo](https://github.com/ExpGiftia/Foxo/releases/latest)
 
 ## Monitoring and restoring settings
 
