@@ -12,14 +12,14 @@
 
 </div>
 
-[v2.2.2](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.2.2) · 可在「設定」中切換透過官方啟動器開啟遊戲或直接啟動遊戲。 [本版變更](RELEASE-NOTES.zh-TW.md)
+[v2.2.3](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.2.3) · 修正了部分陸服、B 服與日服安裝環境找不到官方啟動器的問題。 [本版變更](RELEASE-NOTES.zh-TW.md)
 
 
 ## 開始使用
 
 適用於 64 位元 Windows 10／11。下載 ZIP，將整個壓縮檔解壓縮到可寫入的資料夾，再開啟 Optimizer.exe。首次啟動時會依 Windows 顯示語言設定介面，也可以在「設定」中切換。
 
-ZIP 內含程式、公開憑證、SHA-256 校驗清單及其簽章。 [v2.2.2 執行檔](bin/Optimizer.exe) · [已發布的 ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
+ZIP 內含程式、公開憑證、SHA-256 校驗清單及其簽章。 [v2.2.3 執行檔](bin/Optimizer.exe) · [已發布的 ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
 
 按一下用戶端卡片，可選擇「所有伺服器」「僅限陸服」或「僅限國際服」，也能手動指定安裝資料夾。台服與陸服可能共用快取位置，清理前請先預覽。
 

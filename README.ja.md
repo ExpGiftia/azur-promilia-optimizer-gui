@@ -12,14 +12,14 @@ Windows でゲームの起動設定を調整し、シェーダーキャッシュ
 
 </div>
 
-[v2.2.2](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.2.2) · 「設定」で、公式ランチャーを使う起動方法と、ゲームを直接起動する方法を切り替えられます。 [主な変更点](RELEASE-NOTES.ja.md)
+[v2.2.3](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.2.3) · 中国本土版、bilibili 版、日本版で公式ランチャーの検出方法を改善しました。 [主な変更点](RELEASE-NOTES.ja.md)
 
 
 ## 使い方
 
 64 ビット版の Windows 10／11 に対応しています。ZIP ファイルをダウンロードし、すべてのファイルを書き込み可能なフォルダーに展開してから、`Optimizer.exe` を起動してください。初回起動時の表示言語は、Windows の表示言語に合わせて設定されます。言語は「設定」で切り替えられます。
 
-ZIP ファイルには、実行ファイル、公開証明書、SHA-256 チェックサムの一覧とその署名が含まれています。 [v2.2.2 の実行ファイル](bin/Optimizer.exe) · [配布中の ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
+ZIP ファイルには、実行ファイル、公開証明書、SHA-256 チェックサムの一覧とその署名が含まれています。 [v2.2.3 の実行ファイル](bin/Optimizer.exe) · [配布中の ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
 
 クライアントのカードから、全サーバー、中国本土版のみ、海外サーバーのみを選べます。インストール先を指定することもできます。台湾版と中国本土版はキャッシュを共有する場合があるため、削除する前にプレビューで対象をご確認ください。
 

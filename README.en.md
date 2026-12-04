@@ -12,14 +12,14 @@ Adjust launch settings, manage the shader cache, and record CPU, memory, and GPU
 
 </div>
 
-[v2.2.2](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.2.2) · Choose between the official launcher and direct game launch in Options. [What changed](RELEASE-NOTES.en.md)
+[v2.2.3](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/tag/v2.2.3) · This release improves official launcher detection for the CN, Bilibili and Japanese clients. [What changed](RELEASE-NOTES.en.md)
 
 
 ## Quick start
 
 Works on 64-bit Windows 10 and 11. Extract the entire ZIP to a writable folder and run `Optimizer.exe`. The app starts in your Windows display language when supported. Change it in Settings.
 
-The ZIP includes the application, the public certificate, the SHA-256 checksum manifest and its signature. [v2.2.2 executable](bin/Optimizer.exe) · [Published ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
+The ZIP includes the application, the public certificate, the SHA-256 checksum manifest and its signature. [v2.2.3 executable](bin/Optimizer.exe) · [Published ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
 
 Click the client card to choose All servers, CN only, or International servers only. You can also select an installation folder. CN and TW may share cache paths. Preview the cache before clearing it.
 

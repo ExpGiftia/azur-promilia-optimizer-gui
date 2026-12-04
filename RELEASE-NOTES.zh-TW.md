@@ -1,16 +1,16 @@
-## 本版變更 · v2.2.2
+## 本版變更 · v2.2.3
 
 [简体中文](RELEASE-NOTES.md) · [English](RELEASE-NOTES.en.md) · [日本語](RELEASE-NOTES.ja.md) · [繁體中文](RELEASE-NOTES.zh-TW.md)
 
-- 相容模式預設為開啟。點選「最佳化並啟動遊戲」會開啟官方啟動器。關閉相容模式後，最佳化工具會將 `-start=azurpromilia_launcher` 傳給所選伺服器的遊戲主程式，直接啟動遊戲。
-- 直接啟動時無法操作「保留啟動器」開關。如果需要更新、登入，或無法直接啟動遊戲，請重新開啟相容模式。
-- 切換模式不會重新啟動執行中的遊戲。結束遊戲後，下次啟動就會套用新設定。
+- 陸服或 B 服的遊戲與啟動器分開存放時，工具會尋找同一份安裝中版本較新的啟動器。
+- 日服遊戲和啟動器分別安裝在同一層的兩個資料夾時，現在可以找到對應的啟動器。若 Windows 未記錄安裝路徑，也會透過已登錄的啟動器位置尋找遊戲。
+- 官方啟動器需要系統管理員權限時，Windows 會顯示確認視窗。取消後會回到最佳化工具。若只安裝了日服遊戲本體，也能在直接啟動模式下偵測到遊戲。
 
 ## 開始使用
 
 適用於 64 位元 Windows 10／11。下載 ZIP，將整個壓縮檔解壓縮到可寫入的資料夾，再開啟 Optimizer.exe。首次啟動時會依 Windows 顯示語言設定介面，也可以在「設定」中切換。
 
-ZIP 內含程式、公開憑證、SHA-256 校驗清單及其簽章。 [v2.2.2 執行檔](bin/Optimizer.exe) · [已發布的 ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
+ZIP 內含程式、公開憑證、SHA-256 校驗清單及其簽章。 [v2.2.3 執行檔](bin/Optimizer.exe) · [已發布的 ZIP](https://github.com/ExpGiftia/azur-promilia-optimizer-gui/releases/latest)
 
 ## 數位簽章
 
